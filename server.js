@@ -659,7 +659,7 @@ function musicPlaybackFor(db, ch, current) {
   if (!state || state.trackId !== id) return { state: musicSetPlayback(db, ch, { trackId: id, paused: false, visible: true }), changed: true };
   return { state, changed: false };
 }
-const musicPublicItem = ({ id, channel, nickname, videoId, url, title, status, createdAt }) => ({ id, channel, nickname, videoId, url, title, status, createdAt });
+const musicPublicItem = ({ id, channel, nickname, videoId, url, title, status, createdAt, source }) => ({ id, channel, nickname, videoId, url, title, status, createdAt, source: source === "points" ? "points" : undefined });
 
 // ───────────── Фоновая музыка (плейлист, который играет, пока нет заказов) ─────────────
 // Хранится рядом с очередью в том же JSON: db.bg[канал]. Проигрывает его сам плеер (оверлей/док):

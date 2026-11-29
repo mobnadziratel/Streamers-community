@@ -1,0 +1,290 @@
+/* Гирлянда — общий движок для виджета OBS (garland-overlay.html) и предпросмотра во вкладке «Виджеты».
+   GarlandFX.create(canvas, options) -> { update(options), destroy() }
+   GarlandFX.fromParams(URLSearchParams) / GarlandFX.toParams(options) — настройки в ссылке виджета. */
+(function () {
+  "use strict";
+
+  var PRESETS = {
+    color:   { name: "Цветная",       colors: ["#ff3b3b", "#ffb020", "#35d07f", "#2d9cff", "#b56bff"] },
+    warm:    { name: "Тёплая",        colors: ["#ffd27a", "#ffbf5e", "#ffe3a8", "#ffc46b"] },
+    cold:    { name: "Холодная",      colors: ["#e4f6ff", "#9fd8ff", "#7cc4ff", "#f1fbff"] },
+    redgold: { name: "Красно-золотая", colors: ["#ff3040", "#ffcc33"] },
+    rainbow: { name: "Радужная",      colors: ["#ff3b3b", "#ff9a1f", "#ffe033", "#3fd96b", "#2db8ff", "#5b6bff", "#b86bff"] },
+    neon:    { name: "Неоновая",      colors: ["#ff2bd6", "#00f0ff", "#7cff00", "#ffee00"] },
+    pastel:  { name: "Пастельная",    colors: ["#ffb3c7", "#b8e0ff", "#c9f7d0", "#fff2a8", "#e0c8ff"] },
+    custom:  { name: "Свои цвета",    colors: [] }
+  };
+  var SIDES = ["top", "bottom", "left", "right", "frame"];
+  var SHAPES = ["round", "drop", "mini", "star", "candle"];
+  var ANIMS = ["steady", "blink", "alternate", "chase", "twinkle", "fade", "wave", "cycle"];
+
+  var DEFAULTS = {
+    preset: "color",
+    colors: ["#ff3b3b", "#ffd23f", "#35d07f", "#2d9cff"],   // для пресета «Свои цвета»
+    side: "top",
+    rows: 1,         // рядов гирлянды, 1–3
+    swags: 6,        // дуг на каждой стороне, 1–16
+    sag: 55,         // провисание, 0–100
+    size: 14,        // размер лампочек, 6–32
+    spacing: 46,     // расстояние между лампочками, 18–120
+    shape: "round",
+    wire: "#0d3b22", // цвет провода
+    wireW: 2,        // толщина провода, 1–8
+    anim: "twinkle",
+    speed: 40,       // скорость анимации, 1–100
+    glow: 60,        // свечение, 0–100
+    brightness: 100  // яркость, 20–100
+  };
+
+  function clamp(v, a, b) { v = Number(v); if (!isFinite(v)) return a; return Math.max(a, Math.min(b, v)); }
+  function hex(v, d) { v = String(v || "").trim().replace(/^#/, ""); if (/^[0-9a-f]{3}$/i.test(v)) v = v.replace(/./g, "$&$&"); return /^[0-9a-f]{6}$/i.test(v) ? "#" + v.toLowerCase() : d; }
+  function pick(v, list, d) { return list.indexOf(v) >= 0 ? v : d; }
+
+  function normalize(o) {
+    var s = Object.assign({}, DEFAULTS, o || {});
+    var cols = (Array.isArray(s.colors) ? s.colors : []).map(function (c) { return hex(c, ""); }).filter(Boolean).slice(0, 6);
+    if (!cols.length) cols = DEFAULTS.colors.slice();
+    return {
+      preset: PRESETS[s.preset] ? s.preset : DEFAULTS.preset, colors: cols,
+      side: pick(s.side, SIDES, DEFAULTS.side), rows: Math.round(clamp(s.rows, 1, 3)), swags: Math.round(clamp(s.swags, 1, 16)),
+      sag: Math.round(clamp(s.sag, 0, 100)), size: Math.round(clamp(s.size, 6, 32)), spacing: Math.round(clamp(s.spacing, 18, 120)),
+      shape: pick(s.shape, SHAPES, DEFAULTS.shape), wire: hex(s.wire, DEFAULTS.wire), wireW: Math.round(clamp(s.wireW, 1, 8)),
+      anim: pick(s.anim, ANIMS, DEFAULTS.anim), speed: Math.round(clamp(s.speed, 1, 100)), glow: Math.round(clamp(s.glow, 0, 100)), brightness: Math.round(clamp(s.brightness, 20, 100))
+    };
+  }
+  function palette(o) { return o.preset === "custom" ? o.colors : PRESETS[o.preset].colors; }
+
+  function fromParams(p) {
+    var o = {};
+    function num(k, n) { if (p.has(k)) o[n || k] = Number(p.get(k)); }
+    function str(k, n) { if (p.has(k)) o[n || k] = p.get(k); }
+    str("preset"); if (p.has("colors")) o.colors = p.get("colors").split(",").map(function (c) { return "#" + c; });
+    str("side"); num("rows"); num("swags"); num("sag"); num("size"); num("spacing"); str("shape"); str("wire"); num("wirew", "wireW"); str("anim"); num("speed"); num("glow"); num("brightness");
+    return normalize(o);
+  }
+  function toParams(opts) {
+    var o = normalize(opts), d = normalize({}), p = new URLSearchParams();
+    function put(k, v, def) { if (v !== def) p.set(k, String(v)); }
+    put("preset", o.preset, d.preset);
+    if (o.preset === "custom") p.set("colors", o.colors.map(function (c) { return c.slice(1); }).join(","));
+    put("side", o.side, d.side); put("rows", o.rows, d.rows); put("swags", o.swags, d.swags); put("sag", o.sag, d.sag); put("size", o.size, d.size);
+    put("spacing", o.spacing, d.spacing); put("shape", o.shape, d.shape);
+    if (o.wire !== d.wire) p.set("wire", o.wire.slice(1));
+    put("wirew", o.wireW, d.wireW); put("anim", o.anim, d.anim); put("speed", o.speed, d.speed); put("glow", o.glow, d.glow); put("brightness", o.brightness, d.brightness);
+    return p;
+  }
+
+  // ---- цвет ----
+  function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+  function mix(a, b, t) { return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
+  function css(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + (a === undefined ? 1 : a) + ")"; }
+  function smoothstep(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+
+  // Размеры лампочки по форме: длина цоколя, центр колбы и общая длина (вдоль направления «вниз» от провода).
+  function metrics(shape, r) {
+    if (shape === "mini") return { sl: r * 0.5, center: r * 0.5 + r * 0.7, len: r * 0.5 + r * 1.4, rr: r * 0.7 };
+    if (shape === "drop") return { sl: r * 0.75, center: r * 0.75 + r * 1.25, len: r * 0.75 + r * 2.5, rr: r };
+    if (shape === "candle") return { sl: r * 0.7, center: r * 0.7 + r * 1.3, len: r * 0.7 + r * 2.7, rr: r * 0.9 };
+    if (shape === "star") return { sl: r * 0.7, center: r * 0.7 + r * 1.15, len: r * 0.7 + r * 2.3, rr: r * 1.15 };
+    return { sl: r * 0.8, center: r * 0.8 + r, len: r * 0.8 + r * 2, rr: r };
+  }
+
+  function bodyPath(g, shape, r, m) {
+    g.beginPath();
+    if (shape === "drop") {
+      g.moveTo(-r * 0.46, m.sl); g.bezierCurveTo(-r * 1.2, m.sl + r * 0.9, -r * 0.95, m.sl + r * 2.0, 0, m.sl + r * 2.5);
+      g.bezierCurveTo(r * 0.95, m.sl + r * 2.0, r * 1.2, m.sl + r * 0.9, r * 0.46, m.sl); g.closePath();
+    } else if (shape === "candle") {
+      var w = r * 0.78, t = m.sl, b = m.sl + r * 2.35;
+      g.moveTo(-w * 0.8, t); g.lineTo(-w, t + r * 0.5); g.lineTo(-w, b - w); g.quadraticCurveTo(-w, b, 0, b + r * 0.35); g.quadraticCurveTo(w, b, w, b - w); g.lineTo(w, t + r * 0.5); g.lineTo(w * 0.8, t); g.closePath();
+    } else if (shape === "star") {
+      var cx = 0, cy = m.center, R = r * 1.15, ri = R * 0.46;
+      for (var i = 0; i < 10; i++) { var rad = i % 2 ? ri : R, a = -Math.PI / 2 + i * Math.PI / 5; g[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); }
+      g.closePath();
+    } else { g.arc(0, m.center, m.rr, 0, 6.2832); }
+  }
+
+  function bodySprite(shape, r, col, lit, dpr) {
+    var m = metrics(shape, r), half = Math.ceil(r * 1.4 + 2), top = 2, cw = half * 2, ch = Math.ceil(m.len + r * 0.6 + top + 2);
+    var cv = document.createElement("canvas"); cv.width = Math.ceil(cw * dpr); cv.height = Math.ceil(ch * dpr);
+    var g = cv.getContext("2d"); g.scale(dpr, dpr); g.translate(half, top);   // начало координат — точка на проводе
+    // цоколь
+    var sw = Math.max(2.5, r * (shape === "mini" ? 0.5 : 0.62)), sg = g.createLinearGradient(-sw, 0, sw, 0);
+    sg.addColorStop(0, "#1b1c22"); sg.addColorStop(0.45, "#6b6f7a"); sg.addColorStop(1, "#1b1c22");
+    g.fillStyle = sg; g.fillRect(-sw, 0, sw * 2, m.sl + 0.5);
+    g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(-sw, m.sl * 0.45, sw * 2, Math.max(1, r * 0.08));
+    // колба
+    bodyPath(g, shape, r, m);
+    var c = rgb(col), base = lit ? c : mix(c, [8, 10, 16], 0.62);
+    var cy = m.center, gr = g.createRadialGradient(-r * 0.28, cy - r * 0.32, r * 0.05, 0, cy, r * 1.35);
+    gr.addColorStop(0, css(lit ? mix(c, [255, 255, 255], 0.75) : mix(base, [255, 255, 255], 0.18), 1));
+    gr.addColorStop(0.42, css(base, 1)); gr.addColorStop(1, css(mix(base, [0, 0, 0], 0.5), 1));
+    g.fillStyle = gr; g.fill();
+    g.lineWidth = Math.max(0.6, r * 0.05); g.strokeStyle = css(mix(base, [0, 0, 0], 0.55), 0.7); g.stroke();
+    // блик
+    g.fillStyle = "rgba(255,255,255," + (lit ? 0.55 : 0.28) + ")"; g.beginPath(); g.ellipse(-r * 0.3, cy - r * 0.42, r * 0.2, r * 0.32, -0.5, 0, 6.2832); g.fill();
+    return { canvas: cv, ox: half, oy: top, w: cw, h: ch };
+  }
+  function glowSprite(col, R, dpr) {
+    var S = Math.ceil(R * 2 * dpr), cv = document.createElement("canvas"); cv.width = cv.height = S;
+    var g = cv.getContext("2d"), c = rgb(col), gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    gr.addColorStop(0, css(mix(c, [255, 255, 255], 0.35), 0.95)); gr.addColorStop(0.22, css(c, 0.55)); gr.addColorStop(0.55, css(c, 0.16)); gr.addColorStop(1, css(c, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    return cv;
+  }
+
+  function create(canvas, options) {
+    var o = normalize(options), ctx = canvas.getContext("2d");
+    var W = 0, H = 0, dpr = 1, scale = 1, bulbs = [], wireLayer = null, sprites = {}, raf = 0, t = 0, last = 0, dead = false, ro = null;
+
+    function resize() {
+      var r = canvas.getBoundingClientRect(), w = Math.max(2, Math.round(r.width)), h = Math.max(2, Math.round(r.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+      W = w; H = h; scale = Math.max(0.35, Math.min(2.2, H / 1080));
+      build();
+    }
+
+    // ---- геометрия: провод и позиции лампочек ----
+    var MAX_BULBS = 520, spacingBoost = 1;
+    function buildSide(side, row, seqStart, out, wirePaths) {
+      var r = o.size * scale, m = metrics(o.shape, r), rowGap = m.len + 10 * scale, sp = o.spacing * scale * spacingBoost;
+      var horizontal = side === "top" || side === "bottom", span = horizontal ? W : H;
+      var n = o.swags;
+      // провисание не больше ~30% длины дуги, иначе дуги на боковых сторонах превращаются в клубок
+      var sagPx = Math.min((o.sag / 100) * (horizontal ? H * 0.16 : W * 0.09), (span / n) * 0.3) * (1 - row * 0.12);
+      var inward = side === "top" ? [0, 1] : side === "bottom" ? [0, -1] : side === "left" ? [1, 0] : [-1, 0];
+      var anchor;   // координата якоря вдоль поперечной оси
+      if (side === "top") anchor = 6 + row * rowGap;
+      else if (side === "bottom") anchor = H - 6 - row * rowGap;
+      else if (side === "left") anchor = 6 + row * rowGap;
+      else anchor = W - 6 - row * rowGap;
+      // у нижнего края провод провисает вниз, поэтому поднимаем якоря, чтобы всё осталось в кадре
+      var sagDir = side === "bottom" ? 1 : inward[horizontal ? 1 : 0];
+      if (side === "bottom") anchor = H - 6 - row * rowGap - sagPx - m.len;
+      var seq = seqStart;
+      for (var k = 0; k < n; k++) {
+        var a0 = (k / n) * span, a1 = ((k + 1) / n) * span;
+        var P0 = horizontal ? [a0, anchor] : [anchor, a0], P1 = horizontal ? [a1, anchor] : [anchor, a1];
+        var C = horizontal ? [(a0 + a1) / 2, anchor + sagDir * sagPx * 2] : [anchor + sagDir * sagPx * 2, (a0 + a1) / 2];
+        wirePaths.push([P0, C, P1]);
+        // дискретизация кривой для равномерной расстановки лампочек
+        var pts = [], len = 0, N = 90, px = P0[0], py = P0[1];
+        for (var i = 0; i <= N; i++) {
+          var u = i / N, x = (1 - u) * (1 - u) * P0[0] + 2 * (1 - u) * u * C[0] + u * u * P1[0], y = (1 - u) * (1 - u) * P0[1] + 2 * (1 - u) * u * C[1] + u * u * P1[1];
+          if (i) len += Math.hypot(x - px, y - py);
+          pts.push([x, y, len]); px = x; py = y;
+        }
+        var cnt = Math.max(1, Math.round(len / sp)), j = 0;
+        for (var b = 0; b < cnt; b++) {
+          var target = (b + 0.5) / cnt * len;
+          while (j < pts.length - 2 && pts[j + 1][2] < target) j++;
+          var seg = pts[j + 1][2] - pts[j][2] || 1, f = (target - pts[j][2]) / seg;
+          var x2 = pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, y2 = pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f;
+          var tx = pts[j + 1][0] - pts[j][0], ty = pts[j + 1][1] - pts[j][1], tl = Math.hypot(tx, ty) || 1;
+          var nx = -ty / tl, ny = tx / tl;                       // нормаль к проводу
+          if (nx * inward[0] + ny * inward[1] < 0) { nx = -nx; ny = -ny; }   // в сторону «внутрь» экрана
+          var gw = horizontal ? 1 : 0.3;                         // у вертикальных сторон лампочки свисают, но отклоняются от стены
+          var dx = nx * (1 - gw) + 0 * gw, dy = ny * (1 - gw) + 1 * gw, dl = Math.hypot(dx, dy) || 1;
+          dx /= dl; dy /= dl;
+          out.push({ x: x2, y: y2, dx: dx, dy: dy, ang: Math.atan2(-dx, dy), seq: seq++, row: row, h: Math.random() });
+        }
+      }
+      return seq;
+    }
+    function build() {
+      var wires, seq, sides = o.side === "frame" ? ["top", "right", "bottom", "left"] : [o.side];
+      spacingBoost = 1;
+      for (var pass = 0; pass < 2; pass++) {
+        bulbs = []; wires = []; seq = 0;
+        for (var row = 0; row < o.rows; row++) sides.forEach(function (s) { seq = buildSide(s, row, seq, bulbs, wires); });
+        if (seq <= MAX_BULBS) break;
+        spacingBoost = seq / MAX_BULBS * 1.02;   // слишком много лампочек для плавной анимации — раздвигаем
+      }
+      bulbs.total = seq;
+      bulbs.forEach(function (b) { b.c = Math.cos(b.ang); b.s = Math.sin(b.ang); });
+      // слой провода рисуем один раз
+      wireLayer = document.createElement("canvas"); wireLayer.width = Math.round(W * dpr); wireLayer.height = Math.round(H * dpr);
+      var g = wireLayer.getContext("2d"); g.scale(dpr, dpr); g.lineCap = "round"; g.lineJoin = "round";
+      var lw = Math.max(1, o.wireW * scale);
+      [[lw + 2.2 * scale, "rgba(0,0,0,.32)", 1.4 * scale], [lw, o.wire, 0]].forEach(function (L) {
+        g.strokeStyle = L[1]; g.lineWidth = L[0];
+        wires.forEach(function (w) { g.beginPath(); g.moveTo(w[0][0], w[0][1] + L[2]); g.quadraticCurveTo(w[1][0], w[1][1] + L[2], w[2][0], w[2][1] + L[2]); g.stroke(); });
+      });
+      sprites = {};
+    }
+
+    function sprite(kind, key, make) { var s = sprites[key]; if (!s) s = sprites[key] = make(); return s; }
+
+    // яркость лампочки 0..1 для выбранной анимации
+    function level(b, hz) {
+      var a = o.anim, s = b.seq, tt = t;
+      if (a === "steady" || a === "cycle") return 1;
+      if (a === "blink") return 0.12 + 0.88 * smoothstep(-0.25, 0.25, Math.sin(6.2832 * hz * 0.5 * tt));
+      if (a === "alternate") return 0.12 + 0.88 * smoothstep(-0.25, 0.25, Math.sin(6.2832 * hz * 0.5 * tt + (s % 2) * Math.PI));
+      if (a === "chase") { var p = (((s - tt * hz * 7) % 4) + 4) % 4; return 0.14 + 0.86 * Math.max(0, 1 - Math.abs(p - 0.6) / 1.25); }
+      if (a === "twinkle") { var v = 0.5 + 0.5 * Math.sin(tt * (1.1 + hash(s) * 3.2) * (0.35 + hz * 0.9) + hash(s + 91) * 6.2832); return 0.2 + 0.8 * v * v; }
+      if (a === "fade") return 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(6.2832 * hz * 0.3 * tt));
+      if (a === "wave") return 0.18 + 0.82 * (0.5 + 0.5 * Math.sin(6.2832 * (s / 16) - 6.2832 * hz * 0.5 * tt));
+      return 1;
+    }
+
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      var bright = o.brightness / 100, cols = palette(o), hz = 0.25 + (o.speed / 100) * 2.4, r = o.size * scale;
+      var glowStrength = o.glow / 100, gR = r * (1.15 + 2.0 * glowStrength);
+      ctx.globalAlpha = Math.min(1, 0.55 + bright * 0.45); ctx.drawImage(wireLayer, 0, 0, W, H); ctx.globalAlpha = 1;
+      var shift = o.anim === "cycle" ? Math.floor(t * hz * 1.4) : 0, n = bulbs.length;
+      // свечение (аддитивно), затем корпус
+      if (glowStrength > 0) {
+        ctx.globalCompositeOperation = "lighter";
+        for (var i = 0; i < n; i++) {
+          var b = bulbs[i], lv = level(b, hz); if (lv < 0.03) continue;
+          var ci = (b.seq + b.row + shift) % cols.length, m = metrics(o.shape, r);
+          var gs = sprite("g", "g|" + ci + "|" + Math.round(gR * dpr) + "|" + cols[ci], function () { return glowSprite(cols[ci], gR, dpr); });
+          ctx.globalAlpha = Math.min(1, lv * bright * (0.35 + 0.65 * glowStrength));
+          var cx = b.x + b.dx * m.center, cy = b.y + b.dy * m.center;
+          ctx.drawImage(gs, cx - gR, cy - gR, gR * 2, gR * 2);
+        }
+        ctx.globalCompositeOperation = "source-over";
+      }
+      var alphaOff = Math.min(1, 0.4 + bright * 0.6);
+      for (var k = 0; k < n; k++) {
+        var bb = bulbs[k], l2 = level(bb, hz), c2 = (bb.seq + bb.row + shift) % cols.length, col = cols[c2];
+        ctx.setTransform(dpr * bb.c, dpr * bb.s, -dpr * bb.s, dpr * bb.c, dpr * bb.x, dpr * bb.y);   // позиция и поворот одним вызовом
+        if (l2 < 0.97) {
+          var off = sprite("o", "o|" + o.shape + "|" + Math.round(r * dpr) + "|" + col, function () { return bodySprite(o.shape, r, col, false, dpr); });
+          ctx.globalAlpha = alphaOff; ctx.drawImage(off.canvas, -off.ox, -off.oy, off.w, off.h);
+        }
+        if (l2 > 0.03) {
+          var on = sprite("l", "l|" + o.shape + "|" + Math.round(r * dpr) + "|" + col, function () { return bodySprite(o.shape, r, col, true, dpr); });
+          ctx.globalAlpha = Math.min(1, l2 * bright); ctx.drawImage(on.canvas, -on.ox, -on.oy, on.w, on.h);
+        }
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+
+    var animated = function () { return o.anim !== "steady"; };
+    var frames = 0;
+    function frame(now) {
+      if (dead) return;
+      raf = requestAnimationFrame(frame);
+      var dt = Math.min(0.06, (now - last) / 1000); last = now; t += dt;
+      if (!animated() && frames > 2 && !frame.dirty) return;   // статичная гирлянда перерисовывается только при изменениях
+      frame.dirty = false; frames++; draw();
+    }
+
+    resize();
+    if (typeof ResizeObserver !== "undefined") { ro = new ResizeObserver(function () { resize(); frame.dirty = true; }); ro.observe(canvas); } else window.addEventListener("resize", resize);
+    raf = requestAnimationFrame(function (n) { last = n; frame(n); });
+
+    return {
+      update: function (next) { o = normalize(next); build(); frame.dirty = true; frames = 0; },
+      destroy: function () { dead = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); else window.removeEventListener("resize", resize); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    };
+  }
+
+  window.GarlandFX = { create: create, presets: PRESETS, defaults: normalize({}), normalize: normalize, fromParams: fromParams, toParams: toParams, palette: palette };
+})();

@@ -2233,6 +2233,38 @@ img,video,iframe{max-width:100%}
 <script src="/site-ux.js?v=2" defer></script>
 <script src="/community-people.js?v=1"></script>
 <script src="/logo-cars.js?v=1" defer></script>
+<style id="fx-widgets-style">
+.fx-panel{max-width:1180px}
+.fx-presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.fx-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;font:800 13px/1.1 var(--f-body,inherit);cursor:pointer;transition:transform .12s}
+.fx-chip:hover{transform:translateY(-2px)}
+.fx-chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent2,var(--accent))}
+.fx-chip .sw{display:inline-flex;gap:2px}.fx-chip .sw i{width:9px;height:9px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.fx-layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);gap:18px;align-items:start}
+.fx-controls{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 14px}
+.fx-controls{padding:16px!important;align-content:start}
+.fx-controls .chat-field{display:grid!important;gap:6px;align-content:start}
+.fx-controls .chat-field label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.fx-controls .fx-check{display:flex!important}
+.fx-controls select{width:100%}
+body.fx-tab-active #ny-snow{display:none!important}
+.fx-controls .chat-field output{color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
+.fx-controls input[type=range]{width:100%;accent-color:var(--accent)}
+.fx-controls input[type=color]{width:100%;height:38px;padding:2px;cursor:pointer}
+.fx-controls .fx-wide{grid-column:1/-1}
+.fx-colors{display:flex;gap:8px;flex-wrap:wrap}.fx-colors input[type=color]{width:56px;flex:none}
+.fx-side{position:sticky;top:92px;display:grid;gap:8px}
+.fx-preview-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:800;font-size:13px}
+.fx-preview-bar select{max-width:220px}
+.fx-preview{position:relative;aspect-ratio:16/9;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.fx-preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fx-bg-dark{background:linear-gradient(180deg,#0b1424,#16253d)}
+.fx-bg-light{background:linear-gradient(180deg,#eaf3fb,#c9dcef)}
+.fx-bg-stream{background:radial-gradient(circle at 25% 30%,#5b3a9e 0,transparent 45%),radial-gradient(circle at 78% 70%,#1d6f8a 0,transparent 50%),linear-gradient(135deg,#1a1033,#2a4a7a 55%,#10213a)}
+.fx-bg-check{background:conic-gradient(#2c2c30 25%,#3b3b41 0 50%,#2c2c30 0 75%,#3b3b41 0) 0 0/22px 22px}
+.fx-controls [hidden]{display:none!important}
+@media(max-width:900px){.fx-layout{grid-template-columns:1fr}.fx-side{position:static;order:-1}}
+</style>
 </head><body>
 <header><div class="wrap nav">
   <span class="brand"><span class="logo" role="button" tabindex="0" aria-label="Нажмите 5 раз для анимации аватарок">
@@ -2247,7 +2279,7 @@ img,video,iframe{max-width:100%}
 </div></header>
 <main class="wrap chat-builder">
   <section class="chat-intro" id="chatIntro"><h1>Виджет чата для OBS</h1><p>Настрой оформление, цвета ников и Twitch-значки. Рядом (на телефоне — ниже) живой пример того, как будет выглядеть чат.</p></section>
-  <nav class="widget-tabs tabs" role="tablist" aria-label="Разделы"><button class="tab-button active" id="chatWidgetTab" type="button" role="tab" aria-selected="true" aria-controls="chatWidgetPanel">Чат</button><button class="tab-button" id="cityWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="cityWidgetPanel">Город</button><button class="tab-button" id="musicWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="musicWidgetPanel">Музыка</button></nav>
+  <nav class="widget-tabs tabs" role="tablist" aria-label="Разделы"><button class="tab-button active" id="chatWidgetTab" type="button" role="tab" aria-selected="true" aria-controls="chatWidgetPanel">Чат</button><button class="tab-button" id="cityWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="cityWidgetPanel">Город</button><button class="tab-button" id="snowWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="snowWidgetPanel">Снег</button><button class="tab-button" id="garlandWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="garlandWidgetPanel">Гирлянда</button><button class="tab-button" id="musicWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="musicWidgetPanel">Музыка</button></nav>
   <div class="chat-layout" id="chatWidgetPanel" role="tabpanel" aria-labelledby="chatWidgetTab">
     <section class="chat-panel">
       <h2>Оформление</h2>
@@ -2307,6 +2339,36 @@ img,video,iframe{max-width:100%}
  <div class="city-preview-wrap"><div class="city-preview-label">ПРЕДПРОСМОТР · ФОН ПРОЗРАЧНЫЙ</div><iframe id="cityPreviewFrame" title="Предпросмотр ходящих персонажей из чата" loading="eager"></iframe></div>
  <div class="chat-field city-link-field"><label for="cityObsLink">Ссылка для OBS</label><input id="cityObsLink" type="url" readonly placeholder=""><button id="cityCopyLink" class="refresh-clips" type="button">Скопировать ссылку</button></div>
  <p id="cityWidgetStatus" class="chat-note" aria-live="polite">Персонаж появляется, когда пользователь пишет в чат. Если он не пишет выбранное время, он исчезает.</p>
+</section>
+
+<section id="snowWidgetPanel" class="city-widget-panel fx-panel" role="tabpanel" aria-labelledby="snowWidgetTab" hidden>
+<h2>СНЕГ <span style="color:var(--accent)">❄</span></h2>
+<p class="city-lead">Прозрачный виджет для OBS: настраиваемый падающий снег поверх игры или сцены. Выбери готовый вариант или настрой всё вручную — результат сразу виден справа.</p>
+<div class="fx-presets" id="snowPresets" role="group" aria-label="Готовые варианты"></div>
+<div class="fx-layout">
+<div class="city-settings fx-controls" id="snowControls"></div>
+<div class="fx-side">
+<div class="fx-preview-bar"><label for="snowBg">Фон предпросмотра</label><select id="snowBg"><option value="dark">Тёмный</option><option value="stream">Как на стриме</option><option value="light">Светлый</option><option value="check">Шахматка (прозрачность)</option></select></div>
+<div class="fx-preview fx-bg-dark" id="snowPreview"><canvas id="snowCanvas" aria-label="Предпросмотр виджета"></canvas></div>
+</div>
+</div>
+<div class="chat-field city-link-field"><label for="snowLink">Ссылка для OBS</label><input id="snowLink" type="url" readonly placeholder=""><button id="snowCopy" class="refresh-clips" type="button">Скопировать ссылку</button><button id="snowReset" class="chat-action chat-secondary" type="button">Сбросить настройки</button></div>
+<p id="snowStatus" class="chat-note" aria-live="polite">В OBS: Источники → «+» → Браузер → вставь ссылку, размер 1920×1080. Фон виджета прозрачный. Настройки хранятся прямо в ссылке — скопируй её после изменений.</p>
+</section>
+
+<section id="garlandWidgetPanel" class="city-widget-panel fx-panel" role="tabpanel" aria-labelledby="garlandWidgetTab" hidden>
+<h2>ГИРЛЯНДА <span style="color:var(--accent)">✦</span></h2>
+<p class="city-lead">Прозрачный виджет для OBS: светящаяся гирлянда по краю экрана. Цвета, форма лампочек, расположение и анимация настраиваются — результат сразу виден справа.</p>
+<div class="fx-presets" id="garlandPresets" role="group" aria-label="Готовые варианты"></div>
+<div class="fx-layout">
+<div class="city-settings fx-controls" id="garlandControls"></div>
+<div class="fx-side">
+<div class="fx-preview-bar"><label for="garlandBg">Фон предпросмотра</label><select id="garlandBg"><option value="dark">Тёмный</option><option value="stream">Как на стриме</option><option value="light">Светлый</option><option value="check">Шахматка (прозрачность)</option></select></div>
+<div class="fx-preview fx-bg-dark" id="garlandPreview"><canvas id="garlandCanvas" aria-label="Предпросмотр виджета"></canvas></div>
+</div>
+</div>
+<div class="chat-field city-link-field"><label for="garlandLink">Ссылка для OBS</label><input id="garlandLink" type="url" readonly placeholder=""><button id="garlandCopy" class="refresh-clips" type="button">Скопировать ссылку</button><button id="garlandReset" class="chat-action chat-secondary" type="button">Сбросить настройки</button></div>
+<p id="garlandStatus" class="chat-note" aria-live="polite">В OBS: Источники → «+» → Браузер → вставь ссылку, размер 1920×1080. Фон виджета прозрачный. Настройки хранятся прямо в ссылке — скопируй её после изменений.</p>
 </section>
 
 <section id="musicWidgetPanel" class="city-widget-panel" role="tabpanel" aria-labelledby="musicWidgetTab" hidden>
@@ -2582,7 +2644,7 @@ img,video,iframe{max-width:100%}
  });
  update();
 })();
-(function initWidgetTabs(){const tabs=[["chat",document.getElementById("chatWidgetTab"),document.getElementById("chatWidgetPanel")],["city",document.getElementById("cityWidgetTab"),document.getElementById("cityWidgetPanel")],["music",document.getElementById("musicWidgetTab"),document.getElementById("musicWidgetPanel")]],intro=document.getElementById("chatIntro"),obs=document.getElementById("obsLinkPanel"),key="small-streamers-widget-active-tab";if(tabs.some(t=>!t[1]||!t[2]))return;function activate(name,save=true){for(const[n,b,p]of tabs){b.classList.toggle("active",n===name);b.setAttribute("aria-selected",String(n===name));p.hidden=n!==name}if(intro)intro.hidden=name!=="chat";if(obs)obs.hidden=name!=="chat";if(save)try{localStorage.setItem(key,name)}catch(_){}}let saved="chat";try{saved=new URLSearchParams(location.search).get("tab")||localStorage.getItem(key)||"chat"}catch(_){}activate(tabs.some(t=>t[0]===saved)?saved:"chat",false);tabs.forEach(([name,b])=>b.addEventListener("click",()=>activate(name)))})();;
+(function initWidgetTabs(){const tabs=[["chat",document.getElementById("chatWidgetTab"),document.getElementById("chatWidgetPanel")],["city",document.getElementById("cityWidgetTab"),document.getElementById("cityWidgetPanel")],["snow",document.getElementById("snowWidgetTab"),document.getElementById("snowWidgetPanel")],["garland",document.getElementById("garlandWidgetTab"),document.getElementById("garlandWidgetPanel")],["music",document.getElementById("musicWidgetTab"),document.getElementById("musicWidgetPanel")]],intro=document.getElementById("chatIntro"),obs=document.getElementById("obsLinkPanel"),key="small-streamers-widget-active-tab";if(tabs.some(t=>!t[1]||!t[2]))return;function activate(name,save=true){for(const[n,b,p]of tabs){b.classList.toggle("active",n===name);b.setAttribute("aria-selected",String(n===name));p.hidden=n!==name}if(intro)intro.hidden=name!=="chat";if(obs)obs.hidden=name!=="chat";if(save)try{localStorage.setItem(key,name)}catch(_){}}let saved="chat";try{saved=new URLSearchParams(location.search).get("tab")||localStorage.getItem(key)||"chat"}catch(_){}activate(tabs.some(t=>t[0]===saved)?saved:"chat",false);tabs.forEach(([name,b])=>b.addEventListener("click",()=>activate(name)))})();;
 
 (function initMusicWidget(){
  const $=id=>document.getElementById(id),form=$("musicRequestForm"),channel=$("musicChannel"),nickname=$("musicNickname"),videoUrl=$("musicUrl"),requestStatus=$("musicRequestStatus");
@@ -2653,5 +2715,8 @@ img,video,iframe{max-width:100%}
 </script>
 
 <script src="/ticker-fit.js" defer></script>
+<script src="/snow-fx.js"></script>
+<script src="/garland-fx.js"></script>
+<script src="/widget-fx.js"></script>
 </body>
 </html>

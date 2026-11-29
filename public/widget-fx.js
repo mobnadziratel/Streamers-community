@@ -83,8 +83,8 @@
     cfg.controls.forEach(function (c) {
       var wrap = document.createElement("div"), id = cfg.box + "_" + c.key, input;
       if (c.type === "check") {
-        wrap.className = "chat-field fx-check" + (c.wide ? " fx-wide" : "");
-        var lb = document.createElement("label"); lb.className = "chat-check"; lb.htmlFor = id;
+        wrap.className = "fx-check" + (c.wide ? " fx-wide" : "");
+        var lb = document.createElement("label"); lb.htmlFor = id;
         input = document.createElement("input"); input.type = "checkbox"; input.id = id;
         lb.append(input, document.createTextNode(" " + c.label)); wrap.append(lb);
         input.addEventListener("change", function () { state[c.key] = input.checked; emit(); });

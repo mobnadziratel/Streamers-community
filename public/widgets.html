@@ -2245,8 +2245,14 @@ img,video,iframe{max-width:100%}
 .fx-controls{padding:16px!important;align-content:start}
 .fx-controls .chat-field{display:grid!important;gap:6px;align-content:start}
 .fx-controls .chat-field label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.fx-controls .fx-check{display:flex!important}
-.fx-controls select{width:100%}
+/* чекбоксы: галочка и подпись в одну строку (общие стили полей на них не действуют) */
+html:root:root:root body .fx-controls .fx-check{display:flex!important;align-items:center;gap:10px;margin:0;padding:2px 0}
+html:root:root:root body .fx-controls .fx-check label{display:flex!important;align-items:center;gap:10px;width:auto!important;margin:0;font-weight:700;font-size:14px;line-height:1.3;cursor:pointer;text-transform:none;letter-spacing:0}
+html:root:root:root body .fx-controls .fx-check input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px;flex:none;margin:0!important;padding:0!important;position:static!important;accent-color:var(--accent)}
+html:root:root:root body .fx-controls .chat-field{grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important}
+html:root:root:root body .fx-controls .chat-field select{width:100%!important;min-width:0!important;max-width:none!important;flex:none!important}
+html:root:root:root body .fx-controls .chat-field input[type=color]{width:100%!important;max-width:none!important;height:38px!important;padding:3px!important}
+html:root:root:root body .fx-controls .chat-field input[type=range]{width:100%!important;max-width:none!important}
 body.fx-tab-active #ny-snow{display:none!important}
 .fx-controls .chat-field output{color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
 .fx-controls input[type=range]{width:100%;accent-color:var(--accent)}

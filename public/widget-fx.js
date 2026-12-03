@@ -40,7 +40,7 @@
   var garlandControls = [
     S("side", "Расположение", [["top", "Сверху"], ["bottom", "Снизу"], ["left", "Слева"], ["right", "Справа"], ["frame", "Рамка по периметру"]]),
     S("rows", "Рядов гирлянды", [["1", "1"], ["2", "2"], ["3", "3"]], true),
-    R("swags", "Количество дуг", 1, 16),
+    R("swags", "Количество дуг (на длинной стороне)", 1, 16),
     R("sag", "Провисание", 0, 100, 1, "%"),
     R("size", "Размер лампочек", 6, 32),
     R("spacing", "Расстояние между лампочками", 18, 120),
@@ -53,6 +53,9 @@
     R("wireW", "Толщина провода", 1, 8)
   ];
 
+  // скорость не влияет на постоянное свечение
+  garlandControls.forEach(function (c) { if (c.key === "speed") c.disabledIf = function (st) { return st.anim === "steady"; }; });
+
   function load(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }
 
@@ -61,9 +64,16 @@
     if (!panel || !canvas || !box) return;
     var state = FX.normalize(load(cfg.store) || {}), fx = null, inputs = {}, outs = {}, chips = [], extraSync = null;
 
+    var hintEl = null;
+    function updateHint() {
+      if (!hintEl || !fx || !fx.info) return;
+      var inf = fx.info();
+      hintEl.hidden = !inf.capped;
+      if (inf.capped) hintEl.textContent = "Лампочек слишком много для плавной анимации — расстояние увеличено автоматически (около " + inf.bulbs + " шт.).";
+    }
     function emit() {
       state = FX.normalize(state);
-      if (fx) fx.update(state);
+      if (fx) { fx.update(state); updateHint(); }
       var q = FX.toParams(state).toString();
       link.value = location.origin + cfg.page + (q ? "?" + q : "");
       save(cfg.store, state);
@@ -75,6 +85,7 @@
         var v = state[c.key];
         if (c.type === "check") el.checked = Boolean(v); else if (el.value !== String(v)) el.value = String(v);
         if (outs[c.key]) outs[c.key].textContent = v + (c.unit || "");
+        if (c.disabledIf) { var off = Boolean(c.disabledIf(state)); el.disabled = off; el.closest(".chat-field").style.opacity = off ? "0.45" : ""; }
       });
       chips.forEach(function (ch) { ch.el.setAttribute("aria-pressed", String(ch.active(state))); });
       if (extraSync) extraSync(state);
@@ -108,6 +119,10 @@
       }
       inputs[c.key] = input; box.append(wrap);
     });
+    if (cfg.hintKey && inputs[cfg.hintKey]) {
+      hintEl = document.createElement("small"); hintEl.className = "wd-hint"; hintEl.style.margin = "2px 0 0"; hintEl.hidden = true;
+      inputs[cfg.hintKey].closest(".chat-field").append(hintEl);
+    }
     if (cfg.extra) extraSync = cfg.extra(box, function () { return state; }, function (patch) { state = Object.assign({}, state, patch); emit(); });
 
     // готовые варианты
@@ -122,7 +137,7 @@
 
     // фон предпросмотра
     var bg = $(cfg.bg), pv = $(cfg.preview);
-    function setBg(v) { pv.className = "fx-preview fx-bg-" + v; }
+    function setBg(v) { pv.className = "wd-preview wd-bg-" + v; }
     bg.addEventListener("change", function () { setBg(bg.value); save(cfg.store + "-bg", bg.value); });
     var sb = load(cfg.store + "-bg"); if (sb) { bg.value = sb; setBg(sb); }
 
@@ -135,7 +150,7 @@
 
     // движок работает только пока вкладка открыта
     function sync() {
-      if (!panel.hidden && !fx) fx = FX.create(canvas, state);
+      if (!panel.hidden && !fx) { fx = FX.create(canvas, state); updateHint(); }
       else if (panel.hidden && fx) { fx.destroy(); fx = null; }
       // пока открыт предпросмотр виджета, праздничный снег самого сайта не мешает оценке
       document.body.classList.toggle("fx-tab-active", ["snowWidgetPanel", "garlandWidgetPanel"].some(function (id) { var el = $(id); return el && !el.hidden; }));
@@ -160,7 +175,7 @@
   build({
     panel: "garlandWidgetPanel", canvas: "garlandCanvas", box: "garlandControls", link: "garlandLink", status: "garlandStatus", copy: "garlandCopy", reset: "garlandReset",
     bg: "garlandBg", preview: "garlandPreview", presets: "garlandPresets", FX: GarlandFX, page: "/garland-overlay.html", store: "ssc-widget-garland",
-    controls: garlandControls,
+    controls: garlandControls, hintKey: "spacing",
     presetList: Object.keys(P).map(function (key) {
       return { name: P[key].name, swatch: key === "custom" ? ["#ff3b3b", "#ffd23f", "#35d07f", "#2d9cff"] : P[key].colors,
         apply: function (s) { return Object.assign({}, s, { preset: key }); }, active: function (s) { return s.preset === key; } };

@@ -2233,43 +2233,82 @@ img,video,iframe{max-width:100%}
 <script src="/site-ux.js?v=2" defer></script>
 <script src="/community-people.js?v=1"></script>
 <script src="/logo-cars.js?v=1" defer></script>
-<style id="fx-widgets-style">
-.fx-panel{max-width:1180px}
-.fx-presets{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
-.fx-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;font:800 13px/1.1 var(--f-body,inherit);cursor:pointer;transition:transform .12s}
-.fx-chip:hover{transform:translateY(-2px)}
-.fx-chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent2,var(--accent))}
-.fx-chip .sw{display:inline-flex;gap:2px}.fx-chip .sw i{width:9px;height:9px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
-.fx-layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1.15fr);gap:18px;align-items:start}
-.fx-controls{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 14px}
-.fx-controls{padding:16px!important;align-content:start}
-.fx-controls .chat-field{display:grid!important;gap:6px;align-content:start}
-.fx-controls .chat-field label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-/* чекбоксы: галочка и подпись в одну строку (общие стили полей на них не действуют) */
-html:root:root:root body .fx-controls .fx-check{display:flex!important;align-items:center;gap:10px;margin:0;padding:2px 0}
-html:root:root:root body .fx-controls .fx-check label{display:flex!important;align-items:center;gap:10px;width:auto!important;margin:0;font-weight:700;font-size:14px;line-height:1.3;cursor:pointer;text-transform:none;letter-spacing:0}
-html:root:root:root body .fx-controls .fx-check input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px;flex:none;margin:0!important;padding:0!important;position:static!important;accent-color:var(--accent)}
-html:root:root:root body .fx-controls .chat-field{grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important}
-html:root:root:root body .fx-controls .chat-field select{width:100%!important;min-width:0!important;max-width:none!important;flex:none!important}
-html:root:root:root body .fx-controls .chat-field input[type=color]{width:100%!important;max-width:none!important;height:38px!important;padding:3px!important}
-html:root:root:root body .fx-controls .chat-field input[type=range]{width:100%!important;max-width:none!important}
-body.fx-tab-active #ny-snow{display:none!important}
-.fx-controls .chat-field output{color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
-.fx-controls input[type=range]{width:100%;accent-color:var(--accent)}
-.fx-controls input[type=color]{width:100%;height:38px;padding:2px;cursor:pointer}
-.fx-controls .fx-wide{grid-column:1/-1}
-.fx-colors{display:flex;gap:8px;flex-wrap:wrap}.fx-colors input[type=color]{width:56px;flex:none}
-.fx-side{position:sticky;top:92px;display:grid;gap:8px}
-.fx-preview-bar{display:flex;gap:10px;align-items:center;justify-content:space-between;font-weight:800;font-size:13px}
-.fx-preview-bar select{max-width:220px}
-.fx-preview{position:relative;aspect-ratio:16/9;border:2px solid var(--line);border-radius:10px;overflow:hidden}
-.fx-preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.fx-bg-dark{background:linear-gradient(180deg,#0b1424,#16253d)}
-.fx-bg-light{background:linear-gradient(180deg,#eaf3fb,#c9dcef)}
-.fx-bg-stream{background:radial-gradient(circle at 25% 30%,#5b3a9e 0,transparent 45%),radial-gradient(circle at 78% 70%,#1d6f8a 0,transparent 50%),linear-gradient(135deg,#1a1033,#2a4a7a 55%,#10213a)}
-.fx-bg-check{background:conic-gradient(#2c2c30 25%,#3b3b41 0 50%,#2c2c30 0 75%,#3b3b41 0) 0 0/22px 22px}
-.fx-controls [hidden]{display:none!important}
-@media(max-width:900px){.fx-layout{grid-template-columns:1fr}.fx-side{position:static;order:-1}}
+<style id="wd-unified-style">
+/* ===== Единый стиль виджетов: заголовок → настройки + предпросмотр → ссылка для OBS ===== */
+html:root:root:root body .wd-panel{max-width:1180px;margin:0 auto 26px;padding:24px 26px 28px}
+html:root:root:root body .wd-head{margin:0 0 20px}
+html:root:root:root body .wd-head h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px)}
+html:root:root:root body .wd-ico{color:var(--accent)}
+html:root:root:root body .wd-lead{margin:0;max-width:780px;color:var(--muted);font-weight:600;line-height:1.5}
+html:root:root:root body .wd-presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+html:root:root:root body .wd-presets:empty{display:none}
+html:root:root:root body .wd-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start;margin:0 0 18px}
+html:root:root:root body .wd-card{margin:0;padding:18px!important;border:2px solid var(--line)!important;border-radius:10px!important;background:color-mix(in srgb,var(--panel2) 38%,transparent)!important;box-shadow:none!important;min-width:0}
+html:root:root:root body .wd-card>h3{margin:0 0 14px;font:800 12px/1.2 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+html:root:root:root body .wd-sticky{position:sticky;top:96px}
+
+/* поля настроек — одинаково во всех виджетах */
+html:root:root:root body .wd-controls{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important;gap:14px 16px!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+html:root:root:root body .wd-controls .chat-field,html:root:root:root body .wd-controls .music-field{display:grid!important;grid-template-columns:minmax(0,1fr)!important;justify-items:stretch!important;align-content:start;gap:6px;margin:0!important;max-width:none!important;min-width:0}
+html:root:root:root body .wd-controls label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0;font-size:13px;font-weight:700;line-height:1.3;color:var(--muted);text-transform:none;letter-spacing:0}
+html:root:root:root body .wd-controls output{color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
+html:root:root:root body .wd-controls select,html:root:root:root body .wd-controls input[type=text],html:root:root:root body .wd-controls input[type=url],html:root:root:root body .wd-controls input[type=number],html:root:root:root body .wd-controls input[type=range],html:root:root:root body .wd-controls input[type=color]{width:100%!important;max-width:none!important;min-width:0!important;flex:none!important}
+html:root:root:root body .wd-controls input[type=color]{height:38px!important;padding:3px!important;cursor:pointer}
+html:root:root:root body .wd-controls input[type=range]{accent-color:var(--accent)}
+html:root:root:root body .wd-controls .fx-wide,html:root:root:root body .wd-controls .music-actions,html:root:root:root body .wd-controls .music-status{grid-column:1/-1!important}
+html:root:root:root body .wd-controls .chat-field{grid-column:auto!important}
+html:root:root:root body .wd-controls .chat-field.chat-style-setting:not(.is-visible){display:none!important}
+html:root:root:root body .wd-controls [hidden]{display:none!important}
+html:root:root:root body .wd-controls .chat-checks,html:root:root:root body .wd-controls .city-name-options{grid-column:1/-1;display:flex!important;flex-wrap:wrap!important;align-items:center;gap:10px 22px;margin:0;padding:0!important;overflow:visible!important;white-space:normal!important}
+html:root:root:root body .wd-controls .chat-check,html:root:root:root body .wd-controls .fx-check label,html:root:root:root body .wd-controls .city-color-inline{display:inline-flex!important;align-items:center;gap:10px;width:auto!important;margin:0;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;white-space:normal}
+html:root:root:root body .wd-controls .fx-check{display:flex!important;align-items:center;gap:10px;margin:0;padding:2px 0}
+html:root:root:root body .wd-controls input[type=checkbox]{width:18px!important;height:18px!important;min-width:18px;flex:none;margin:0!important;padding:0!important;position:static!important;accent-color:var(--accent);box-shadow:none!important}
+html:root:root:root body .wd-controls .city-color-inline input[type=color]{width:46px!important;height:32px!important}
+html:root:root:root body .wd-controls .music-actions{display:flex;gap:10px}
+html:root:root:root body .wd-controls .music-status{margin:0;min-height:1em}
+
+/* готовые варианты, свои цвета */
+html:root:root:root body .fx-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:2px solid var(--line);background:var(--panel);color:var(--text);border-radius:7px;font:800 13px/1.1 var(--f-body);cursor:pointer;transition:transform .12s}
+html:root:root:root body .fx-chip:hover{transform:translateY(-2px)}
+html:root:root:root body .fx-chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent2,var(--accent))}
+html:root:root:root body .fx-chip .sw{display:inline-flex;gap:2px}html:root:root:root body .fx-chip .sw i{width:9px;height:9px;border-radius:50%;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+html:root:root:root body .fx-colors{display:flex;gap:8px;flex-wrap:wrap}html:root:root:root body .wd-controls .fx-colors input[type=color]{width:56px!important;flex:none!important}
+
+/* предпросмотр */
+html:root:root:root body .wd-preview-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 10px}
+html:root:root:root body .wd-preview-bar label{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+html:root:root:root body .wd-preview-bar select{width:auto!important;min-width:170px;max-width:65%}
+html:root:root:root body .wd-preview{position:relative;aspect-ratio:16/9;border:2px solid var(--line);border-radius:8px;overflow:hidden}
+html:root:root:root body .wd-preview canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+html:root:root:root body .wd-bg-dark{background:linear-gradient(180deg,#0b1424,#16253d)}
+html:root:root:root body .wd-bg-light{background:linear-gradient(180deg,#eaf3fb,#c9dcef)}
+html:root:root:root body .wd-bg-stream{background:radial-gradient(circle at 25% 30%,#5b3a9e 0,transparent 45%),radial-gradient(circle at 78% 70%,#1d6f8a 0,transparent 50%),linear-gradient(135deg,#1a1033,#2a4a7a 55%,#10213a)}
+html:root:root:root body .wd-bg-check{background:conic-gradient(#2c2c30 25%,#3b3b41 0 50%,#2c2c30 0 75%,#3b3b41 0) 0 0/22px 22px}
+html:root:root:root body .wd-card .chat-preview{margin:0!important;border:2px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
+html:root:root:root body .wd-card .city-preview-wrap{margin:0!important;border:2px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
+
+/* блок «Ссылка для OBS» */
+html:root:root:root body .wd-link-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+html:root:root:root body .wd-link-grid .chat-field{display:grid!important;gap:6px;flex:0 1 220px;margin:0!important;max-width:none!important}
+html:root:root:root body .wd-link-grid .chat-field.wd-grow{flex:1 1 320px}
+html:root:root:root body .wd-link-grid label{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+html:root:root:root body .wd-link-grid input{width:100%!important;max-width:none!important}
+html:root:root:root body .wd-hint{margin:12px 0 0;color:var(--muted);font-size:13px;line-height:1.55;font-weight:600}
+html:root:root:root body .wd-hint:empty{display:none}
+
+/* кнопки */
+html:root:root:root body .wd-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+html:root:root:root body .wd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border:2px solid var(--accent2,var(--accent))!important;border-radius:7px!important;background:var(--accent)!important;color:#fff!important;font:900 14px/1.1 var(--f-body)!important;letter-spacing:.02em;text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--hard)!important;transition:transform .12s,box-shadow .12s}
+html:root:root:root body .wd-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--hard)!important}
+html:root:root:root body .wd-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)!important}
+html:root:root:root body .wd-btn.secondary{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+html:root:root:root body body.fx-tab-active #ny-snow{display:none!important}
+
+@media(max-width:900px){
+ html:root:root:root body .wd-panel{padding:18px 16px 22px}
+ html:root:root:root body .wd-body{grid-template-columns:minmax(0,1fr)}
+ html:root:root:root body .wd-sticky{position:static;order:-1}
+}
 </style>
 </head><body>
 <header><div class="wrap nav">
@@ -2284,12 +2323,12 @@ body.fx-tab-active #ny-snow{display:none!important}
   <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему"><span class="theme-icon" id="themeIcon">☀️</span><span id="themeLabel">Светлая тема</span></button>
 </div></header>
 <main class="wrap chat-builder">
-  <section class="chat-intro" id="chatIntro"><h1>Виджет чата для OBS</h1><p>Настрой оформление, цвета ников и Twitch-значки. Рядом (на телефоне — ниже) живой пример того, как будет выглядеть чат.</p></section>
+  <section class="chat-intro" id="chatIntro"><h1>Виджеты для OBS</h1><p>Выбери виджет, настрой его, посмотри предпросмотр и скопируй ссылку для источника «Браузер» в OBS.</p></section>
   <nav class="widget-tabs tabs" role="tablist" aria-label="Разделы"><button class="tab-button active" id="chatWidgetTab" type="button" role="tab" aria-selected="true" aria-controls="chatWidgetPanel">Чат</button><button class="tab-button" id="cityWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="cityWidgetPanel">Город</button><button class="tab-button" id="snowWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="snowWidgetPanel">Снег</button><button class="tab-button" id="garlandWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="garlandWidgetPanel">Гирлянда</button><button class="tab-button" id="musicWidgetTab" type="button" role="tab" aria-selected="false" aria-controls="musicWidgetPanel">Музыка</button></nav>
-  <div class="chat-layout" id="chatWidgetPanel" role="tabpanel" aria-labelledby="chatWidgetTab">
-    <section class="chat-panel">
-      <h2>Оформление</h2>
-      <div class="chat-controls">
+  <section id="chatWidgetPanel" class="city-widget-panel wd-panel" role="tabpanel" aria-labelledby="chatWidgetTab">
+<div class="wd-head"><h2>ЧАТ <span class="wd-ico" aria-hidden="true">❝</span></h2><p class="wd-lead">Прозрачный виджет чата для OBS: цвета ников, Twitch-значки, шрифты и оформление сообщений. Результат сразу виден в предпросмотре.</p></div>
+<div class="wd-body">
+<section class="wd-card wd-settings"><h3>Настройки</h3><div class="chat-controls wd-controls">
         
         <div class="chat-field"><label for="chatText">Цвет сообщений</label><input id="chatText" type="color" value="#f5f5f7"></div>
         <div class="chat-field"><label for="chatName">Цвет ников</label><input id="chatName" type="color" value="#b9ff36"></div>
@@ -2312,27 +2351,21 @@ body.fx-tab-active #ny-snow{display:none!important}
           <label class="chat-check"><input id="boldNames" type="checkbox" checked> Жирные ники</label>
         </div>
         
-      </div>
-      <div class="chat-actions"><button class="chat-action chat-secondary" id="resetChat" type="button">Сбросить</button></div>
-    </section>
-    <section class="chat-panel" id="chatPreviewPanel">
-      <h2>Предпросмотр</h2>
-      <div class="chat-preview" id="chatPreview" style="padding:0;overflow:hidden;min-height:320px;background:#777777"><iframe id="chatPreviewFrame" title="Предпросмотр настоящего виджета чата" style="display:block;width:100%;height:320px;border:0;background-color:#777777" loading="eager"></iframe></div>
-    </section>
-  </div>
-<section id="obsLinkPanel" class="chat-panel" style="margin-top:22px">
-  <h2>Ссылка для OBS</h2>
-  <p class="chat-note">Введи логин Twitch-канала — получишь ссылку на отдельный живой виджет чата для OBS, без интерфейса Twitch.</p>
-  <div class="chat-field" style="max-width:520px"><label for="obsChannel">Канал Twitch</label><input id="obsChannel" type="text" placeholder="например, rueumur" autocomplete="off" spellcheck="false" maxlength="25"></div>
-  <div class="chat-field" style="max-width:520px;margin-top:12px"><label for="obsLink">Ссылка для OBS</label><input id="obsLink" type="url" readonly placeholder="Ссылка появится после ввода канала"></div>
-  <div class="chat-actions"><button class="chat-action" id="copyObsLink" type="button">Копировать ссылку</button></div>
-  <p class="chat-note">В OBS: «Источники» → «+» → «Браузер» → вставь ссылку. Рекомендуемый размер: 450 × 800. Это отдельный виджет: сообщения появляются в реальном времени, а оформление берётся из выбранных настроек.</p>
-  <p id="obsLinkStatus" class="chat-note" aria-live="polite"></p>
+</div><div class="wd-actions"><button class="wd-btn secondary" id="resetChat" type="button">Сбросить настройки</button></div></section>
+<section class="wd-card wd-side wd-sticky" id="chatPreviewPanel"><h3>Предпросмотр</h3>
+<div class="chat-preview" id="chatPreview" style="padding:0;overflow:hidden;min-height:320px;background:#777777"><iframe id="chatPreviewFrame" title="Предпросмотр настоящего виджета чата" style="display:block;width:100%;height:320px;border:0;background-color:#777777" loading="eager"></iframe></div></section>
+</div>
+<section id="obsLinkPanel" class="wd-card wd-link"><h3>Ссылка для OBS</h3>
+<div class="wd-link-grid"><div class="chat-field"><label for="obsChannel">Канал Twitch</label><input id="obsChannel" type="text" placeholder="например, rueumur" autocomplete="off" spellcheck="false" maxlength="25"></div>
+<div class="chat-field wd-grow"><label for="obsLink">Ссылка для OBS</label><input id="obsLink" type="url" readonly placeholder="Ссылка появится после ввода канала"></div>
+<button class="wd-btn" id="copyObsLink" type="button">Скопировать ссылку</button></div>
+<p class="wd-hint">Введи логин Twitch-канала — получишь ссылку на живой виджет чата. В OBS: «Источники» → «+» → «Браузер» → вставь ссылку, размер 450 × 800. Сообщения появляются в реальном времени, а оформление берётся из выбранных настроек.</p>
+<p id="obsLinkStatus" class="wd-hint" aria-live="polite"></p></section>
 </section>
-<section id="cityWidgetPanel" class="city-widget-panel" role="tabpanel" aria-labelledby="cityWidgetTab" hidden>
- <h2>ГОРОД <span style="color:var(--accent)">✦</span></h2>
- <p class="city-lead">Прозрачный виджет для OBS: игровые человечки ходят по экрану, а над ними отображаются ники участников Twitch-чата.</p>
- <div class="city-settings">
+<section id="cityWidgetPanel" class="city-widget-panel wd-panel" role="tabpanel" aria-labelledby="cityWidgetTab" hidden>
+<div class="wd-head"><h2>ГОРОД <span class="wd-ico" aria-hidden="true">⌂</span></h2><p class="wd-lead">Прозрачный виджет для OBS: игровые человечки ходят по экрану, а над ними отображаются ники участников Twitch-чата.</p></div>
+<div class="wd-body">
+<section class="wd-card wd-settings"><h3>Настройки</h3><div class="city-settings wd-controls">
   <div class="chat-field"><label for="cityChannel">Канал Twitch</label><input id="cityChannel" type="text" maxlength="25" placeholder="например, rueumur" autocomplete="off" spellcheck="false"></div>
   <div class="chat-field"><label for="cityIdle">Убирать после бездействия</label><select id="cityIdle"><option value="1">1 минута</option><option value="2">2 минуты</option><option value="5" selected>5 минут</option><option value="10">10 минут</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="60">1 час</option></select></div>
   <div class="chat-field"><label for="cityGame">Стиль персонажей</label><select id="cityGame"><option value="mixed" selected>Все вместе</option><option value="minecraft">Пиксели</option><option value="terraria">Пиксели с предметами</option><option value="rpg">Маги</option><option value="scifi">Роботы</option><option value="ninja">Ниндзя</option><option value="knight">Рыцари</option><option value="astronaut">Космонавты</option><option value="cat">Коты</option><option value="ghost">Привидения</option></select></div>
@@ -2341,59 +2374,58 @@ body.fx-tab-active #ny-snow{display:none!important}
    <label class="city-color-inline" for="cityNameColor">Цвет ников <input id="cityNameColor" type="color" value="#b9ff36"></label>
    <label class="chat-check"><input id="cityTwitchColors" type="checkbox" checked> Цвет как на Twitch</label>
   </div>
- </div>
- <div class="city-preview-wrap"><div class="city-preview-label">ПРЕДПРОСМОТР · ФОН ПРОЗРАЧНЫЙ</div><iframe id="cityPreviewFrame" title="Предпросмотр ходящих персонажей из чата" loading="eager"></iframe></div>
- <div class="chat-field city-link-field"><label for="cityObsLink">Ссылка для OBS</label><input id="cityObsLink" type="url" readonly placeholder=""><button id="cityCopyLink" class="refresh-clips" type="button">Скопировать ссылку</button></div>
- <p id="cityWidgetStatus" class="chat-note" aria-live="polite">Персонаж появляется, когда пользователь пишет в чат. Если он не пишет выбранное время, он исчезает.</p>
+</div></section>
+<section class="wd-card wd-side wd-sticky"><h3>Предпросмотр</h3>
+<div class="city-preview-wrap"><div class="city-preview-label">ПРЕДПРОСМОТР · ФОН ПРОЗРАЧНЫЙ</div><iframe id="cityPreviewFrame" title="Предпросмотр ходящих персонажей из чата" loading="eager"></iframe></div></section>
+</div>
+<section class="wd-card wd-link"><h3>Ссылка для OBS</h3>
+<div class="wd-link-grid"><div class="chat-field wd-grow"><label for="cityObsLink">Ссылка для OBS</label><input id="cityObsLink" type="url" readonly placeholder=""></div><button id="cityCopyLink" class="wd-btn" type="button">Скопировать ссылку</button></div>
+<p id="cityWidgetStatus" class="wd-hint" aria-live="polite">Персонаж появляется, когда пользователь пишет в чат. Если он не пишет выбранное время, он исчезает.</p></section>
 </section>
-
-<section id="snowWidgetPanel" class="city-widget-panel fx-panel" role="tabpanel" aria-labelledby="snowWidgetTab" hidden>
-<h2>СНЕГ <span style="color:var(--accent)">❄</span></h2>
-<p class="city-lead">Прозрачный виджет для OBS: настраиваемый падающий снег поверх игры или сцены. Выбери готовый вариант или настрой всё вручную — результат сразу виден справа.</p>
-<div class="fx-presets" id="snowPresets" role="group" aria-label="Готовые варианты"></div>
-<div class="fx-layout">
-<div class="city-settings fx-controls" id="snowControls"></div>
-<div class="fx-side">
-<div class="fx-preview-bar"><label for="snowBg">Фон предпросмотра</label><select id="snowBg"><option value="dark">Тёмный</option><option value="stream">Как на стриме</option><option value="light">Светлый</option><option value="check">Шахматка (прозрачность)</option></select></div>
-<div class="fx-preview fx-bg-dark" id="snowPreview"><canvas id="snowCanvas" aria-label="Предпросмотр виджета"></canvas></div>
+<section id="snowWidgetPanel" class="city-widget-panel wd-panel" role="tabpanel" aria-labelledby="snowWidgetTab" hidden>
+<div class="wd-head"><h2>СНЕГ <span class="wd-ico" aria-hidden="true">❄</span></h2><p class="wd-lead">Прозрачный виджет для OBS: настраиваемый падающий снег поверх игры или сцены. Выбери готовый вариант или настрой всё вручную.</p></div>
+<div class="wd-presets" id="snowPresets" role="group" aria-label="Готовые варианты"></div>
+<div class="wd-body">
+<section class="wd-card wd-settings"><h3>Настройки</h3><div class="wd-controls" id="snowControls"></div><div class="wd-actions"><button id="snowReset" class="wd-btn secondary" type="button">Сбросить настройки</button></div></section>
+<section class="wd-card wd-side wd-sticky"><h3>Предпросмотр</h3>
+<div class="wd-preview-bar"><label for="snowBg">Фон</label><select id="snowBg"><option value="dark">Тёмный</option><option value="stream">Как на стриме</option><option value="light">Светлый</option><option value="check">Шахматка (прозрачность)</option></select></div>
+<div class="wd-preview wd-bg-dark" id="snowPreview"><canvas id="snowCanvas" aria-label="Предпросмотр виджета"></canvas></div></section>
 </div>
-</div>
-<div class="chat-field city-link-field"><label for="snowLink">Ссылка для OBS</label><input id="snowLink" type="url" readonly placeholder=""><button id="snowCopy" class="refresh-clips" type="button">Скопировать ссылку</button><button id="snowReset" class="chat-action chat-secondary" type="button">Сбросить настройки</button></div>
-<p id="snowStatus" class="chat-note" aria-live="polite">В OBS: Источники → «+» → Браузер → вставь ссылку, размер 1920×1080. Фон виджета прозрачный. Настройки хранятся прямо в ссылке — скопируй её после изменений.</p>
+<section class="wd-card wd-link"><h3>Ссылка для OBS</h3>
+<div class="wd-link-grid"><div class="chat-field wd-grow"><label for="snowLink">Ссылка для OBS</label><input id="snowLink" type="url" readonly></div><button id="snowCopy" class="wd-btn" type="button">Скопировать ссылку</button></div>
+<p id="snowStatus" class="wd-hint" aria-live="polite">В OBS: «Источники» → «+» → «Браузер» → вставь ссылку, размер 1920 × 1080. Фон виджета прозрачный. Настройки хранятся прямо в ссылке — скопируй её после изменений.</p></section>
 </section>
-
-<section id="garlandWidgetPanel" class="city-widget-panel fx-panel" role="tabpanel" aria-labelledby="garlandWidgetTab" hidden>
-<h2>ГИРЛЯНДА <span style="color:var(--accent)">✦</span></h2>
-<p class="city-lead">Прозрачный виджет для OBS: светящаяся гирлянда по краю экрана. Цвета, форма лампочек, расположение и анимация настраиваются — результат сразу виден справа.</p>
-<div class="fx-presets" id="garlandPresets" role="group" aria-label="Готовые варианты"></div>
-<div class="fx-layout">
-<div class="city-settings fx-controls" id="garlandControls"></div>
-<div class="fx-side">
-<div class="fx-preview-bar"><label for="garlandBg">Фон предпросмотра</label><select id="garlandBg"><option value="dark">Тёмный</option><option value="stream">Как на стриме</option><option value="light">Светлый</option><option value="check">Шахматка (прозрачность)</option></select></div>
-<div class="fx-preview fx-bg-dark" id="garlandPreview"><canvas id="garlandCanvas" aria-label="Предпросмотр виджета"></canvas></div>
+<section id="garlandWidgetPanel" class="city-widget-panel wd-panel" role="tabpanel" aria-labelledby="garlandWidgetTab" hidden>
+<div class="wd-head"><h2>ГИРЛЯНДА <span class="wd-ico" aria-hidden="true">✺</span></h2><p class="wd-lead">Прозрачный виджет для OBS: светящаяся гирлянда по краю экрана. Цвета, форма лампочек, расположение и анимация настраиваются.</p></div>
+<div class="wd-presets" id="garlandPresets" role="group" aria-label="Готовые варианты"></div>
+<div class="wd-body">
+<section class="wd-card wd-settings"><h3>Настройки</h3><div class="wd-controls" id="garlandControls"></div><div class="wd-actions"><button id="garlandReset" class="wd-btn secondary" type="button">Сбросить настройки</button></div></section>
+<section class="wd-card wd-side wd-sticky"><h3>Предпросмотр</h3>
+<div class="wd-preview-bar"><label for="garlandBg">Фон</label><select id="garlandBg"><option value="dark">Тёмный</option><option value="stream">Как на стриме</option><option value="light">Светлый</option><option value="check">Шахматка (прозрачность)</option></select></div>
+<div class="wd-preview wd-bg-dark" id="garlandPreview"><canvas id="garlandCanvas" aria-label="Предпросмотр виджета"></canvas></div></section>
 </div>
-</div>
-<div class="chat-field city-link-field"><label for="garlandLink">Ссылка для OBS</label><input id="garlandLink" type="url" readonly placeholder=""><button id="garlandCopy" class="refresh-clips" type="button">Скопировать ссылку</button><button id="garlandReset" class="chat-action chat-secondary" type="button">Сбросить настройки</button></div>
-<p id="garlandStatus" class="chat-note" aria-live="polite">В OBS: Источники → «+» → Браузер → вставь ссылку, размер 1920×1080. Фон виджета прозрачный. Настройки хранятся прямо в ссылке — скопируй её после изменений.</p>
+<section class="wd-card wd-link"><h3>Ссылка для OBS</h3>
+<div class="wd-link-grid"><div class="chat-field wd-grow"><label for="garlandLink">Ссылка для OBS</label><input id="garlandLink" type="url" readonly></div><button id="garlandCopy" class="wd-btn" type="button">Скопировать ссылку</button></div>
+<p id="garlandStatus" class="wd-hint" aria-live="polite">В OBS: «Источники» → «+» → «Браузер» → вставь ссылку, размер 1920 × 1080. Фон виджета прозрачный. Настройки хранятся прямо в ссылке — скопируй её после изменений.</p></section>
 </section>
-
-<section id="musicWidgetPanel" class="city-widget-panel" role="tabpanel" aria-labelledby="musicWidgetTab" hidden>
-<h2>МУЗЫКА <span style="color:var(--accent)">♫</span></h2>
-<p class="city-lead">Закажи трек для стрима. Очередь, управление воспроизведением и OBS теперь находятся на отдельном сайте.</p>
-<section class="music-card" style="max-width:760px;margin:18px auto">
-<h2>Заказать музыку</h2>
-<form id="musicRequestForm" class="music-grid">
+<section id="musicWidgetPanel" class="city-widget-panel wd-panel" role="tabpanel" aria-labelledby="musicWidgetTab" hidden>
+<div class="wd-head"><h2>МУЗЫКА <span class="wd-ico" aria-hidden="true">♫</span></h2><p class="wd-lead">Закажи трек для стрима. Очередь, управление воспроизведением и OBS находятся в пульте стримера.</p></div>
+<div class="wd-body">
+<section class="wd-card wd-settings"><h3>Заказать музыку</h3>
+<form id="musicRequestForm" class="music-grid wd-controls">
 <div class="music-field"><label for="musicChannel">Канал Twitch</label><input id="musicChannel" type="text" maxlength="25" placeholder="например, d1unizi" autocomplete="off" required></div>
 <div class="music-field"><label for="musicNickname">Твой ник</label><input id="musicNickname" type="text" minlength="2" maxlength="32" placeholder="Как тебя подписать?" autocomplete="nickname"></div>
 <div class="music-field" style="grid-column:1/-1"><label for="musicUrl">Ссылка на YouTube</label><input id="musicUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required></div>
 <div class="music-actions" style="grid-column:1/-1"><button id="musicSubmit" class="music-button primary" type="submit">Отправить заказ</button></div>
 <p id="musicRequestStatus" class="music-status" aria-live="polite" style="grid-column:1/-1;margin:0"></p>
 </form>
-<p class="chat-note" style="margin-top:14px">Указывай ссылку на музыкальный ролик YouTube. Заказ отправится в очередь выбранного канала. Во время стрима зрители также могут заказать видео прямо в Twitch-чате командами <b>!sr</b>, <b>!song</b>, <b>!песни</b> или <b>!музыка</b> и ссылкой на YouTube. Лимит из чата — 5 заказов в час на одного зрителя.</p>
-<p class="chat-note" style="margin-top:10px"><b>Для стримеров:</b> в панели управления можно создать фоновый плейлист (свои видео или готовый плейлист YouTube). Он играет, пока в очереди нет заказов, прерывается, когда приходит заказ, и продолжается с того же места после него.</p>
-<a class="music-button" href="/music-dock" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px">Очередь, управление и OBS ↗</a>
+<p class="wd-hint">Указывай ссылку на музыкальный ролик YouTube. Заказ отправится в очередь выбранного канала. Во время стрима зрители также могут заказать видео прямо в Twitch-чате командами <b>!sr</b>, <b>!song</b>, <b>!песни</b> или <b>!музыка</b> и ссылкой на YouTube. Лимит из чата — 5 заказов в час на одного зрителя.</p></section>
+<section class="wd-card wd-side"><h3>Для стримеров</h3>
+<p class="wd-hint" style="margin-top:0">В пульте можно создать фоновый плейлист (свои видео или готовый плейлист YouTube). Он играет, пока в очереди нет заказов, прерывается, когда приходит заказ, и продолжается с того же места после него.</p>
+<a class="wd-btn music-button" href="/music-dock" target="_blank" rel="noopener noreferrer">Пульт: очередь, управление и OBS ↗</a></section>
+</div>
 </section>
-</section>
+
 
 
 
@@ -2650,7 +2682,7 @@ body.fx-tab-active #ny-snow{display:none!important}
  });
  update();
 })();
-(function initWidgetTabs(){const tabs=[["chat",document.getElementById("chatWidgetTab"),document.getElementById("chatWidgetPanel")],["city",document.getElementById("cityWidgetTab"),document.getElementById("cityWidgetPanel")],["snow",document.getElementById("snowWidgetTab"),document.getElementById("snowWidgetPanel")],["garland",document.getElementById("garlandWidgetTab"),document.getElementById("garlandWidgetPanel")],["music",document.getElementById("musicWidgetTab"),document.getElementById("musicWidgetPanel")]],intro=document.getElementById("chatIntro"),obs=document.getElementById("obsLinkPanel"),key="small-streamers-widget-active-tab";if(tabs.some(t=>!t[1]||!t[2]))return;function activate(name,save=true){for(const[n,b,p]of tabs){b.classList.toggle("active",n===name);b.setAttribute("aria-selected",String(n===name));p.hidden=n!==name}if(intro)intro.hidden=name!=="chat";if(obs)obs.hidden=name!=="chat";if(save)try{localStorage.setItem(key,name)}catch(_){}}let saved="chat";try{saved=new URLSearchParams(location.search).get("tab")||localStorage.getItem(key)||"chat"}catch(_){}activate(tabs.some(t=>t[0]===saved)?saved:"chat",false);tabs.forEach(([name,b])=>b.addEventListener("click",()=>activate(name)))})();;
+(function initWidgetTabs(){const tabs=[["chat",document.getElementById("chatWidgetTab"),document.getElementById("chatWidgetPanel")],["city",document.getElementById("cityWidgetTab"),document.getElementById("cityWidgetPanel")],["snow",document.getElementById("snowWidgetTab"),document.getElementById("snowWidgetPanel")],["garland",document.getElementById("garlandWidgetTab"),document.getElementById("garlandWidgetPanel")],["music",document.getElementById("musicWidgetTab"),document.getElementById("musicWidgetPanel")]],intro=document.getElementById("chatIntro"),obs=document.getElementById("obsLinkPanel"),key="small-streamers-widget-active-tab";if(tabs.some(t=>!t[1]||!t[2]))return;function activate(name,save=true){for(const[n,b,p]of tabs){b.classList.toggle("active",n===name);b.setAttribute("aria-selected",String(n===name));p.hidden=n!==name}if(save)try{localStorage.setItem(key,name)}catch(_){}}let saved="chat";try{saved=new URLSearchParams(location.search).get("tab")||localStorage.getItem(key)||"chat"}catch(_){}activate(tabs.some(t=>t[0]===saved)?saved:"chat",false);tabs.forEach(([name,b])=>b.addEventListener("click",()=>activate(name)))})();;
 
 (function initMusicWidget(){
  const $=id=>document.getElementById(id),form=$("musicRequestForm"),channel=$("musicChannel"),nickname=$("musicNickname"),videoUrl=$("musicUrl"),requestStatus=$("musicRequestStatus");

@@ -15,6 +15,10 @@ header{padding:22px 0;border-bottom:1px solid var(--line);background:#100c19cc;b
 @keyframes flash-in{0%{opacity:0;background:#fff}35%{opacity:1;background:#fff}100%{opacity:1;background:#020104}}@keyframes monster-pop{0%{opacity:0;transform:scale(.18) rotate(-8deg)}65%{opacity:1;transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}@keyframes monster-shake{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(7px,-4px) scale(1.015)}50%{transform:translate(-6px,5px) scale(.99)}75%{transform:translate(4px,3px) scale(1.01)}}
 @media(max-width:700px){.nav{flex-wrap:wrap}.site-switch{order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.site-switch a{text-align:center;padding:9px 3px;font-size:11px}.hero{padding:38px 0 20px}.panel{margin-bottom:30px}.controls{align-items:stretch}.start{width:100%}.sound{justify-content:space-between;width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Keep all four navigation links on one row on narrow screens. */
+@media(max-width:650px){.site-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch;gap:4px!important;width:100%;min-width:0;justify-content:stretch!important}.site-switch a{display:flex;align-items:center;justify-content:center;min-width:0;flex:initial!important;padding:8px 3px!important;font-size:clamp(10px,3vw,12px)!important;white-space:nowrap;text-align:center}}
+@media(max-width:360px){.site-switch{gap:2px!important;padding:3px!important}.site-switch a{font-size:10px!important;padding:8px 1px!important}}
 </style>
 </head>
 <body>

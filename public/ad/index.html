@@ -673,7 +673,12 @@ html[data-theme="light"] .qr-label{
 @media(max-width:360px){.site-switch{gap:2px!important;padding:3px!important}.site-switch a{font-size:10px!important;padding:8px 1px!important}}
 </style>
 <script>try{if(localStorage.getItem('ssc-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<style id="ny-critical">html{background:#091426;color-scheme:dark}html[data-theme="light"]{background:#eaf4fb;color-scheme:light}</style>
+<style id="ny-critical">html{background:#091426;color-scheme:dark}html[data-theme="light"]{background:#eaf4fb;color-scheme:light}
+/* Final navigation layout: four equal, non-wrapping tabs. */
+.site-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-wrap:nowrap!important;min-width:0;max-width:100%;gap:4px!important}
+.site-switch a{display:flex!important;align-items:center;justify-content:center;min-width:0!important;max-width:100%;padding:9px 5px!important;white-space:nowrap!important;text-align:center;overflow:hidden;text-overflow:clip}
+@media(max-width:700px){.nav{min-width:0}.site-switch{order:3;width:100%!important;flex:0 0 100%!important}.site-switch a{font-size:clamp(9px,2.8vw,12px)!important;padding:9px 2px!important}}
+</style>
 <link rel="stylesheet" href="/newyear.css?v=3">
 <link rel="stylesheet" href="/site-ux.css?v=2">
 <script src="/newyear.js?v=2" defer></script>

@@ -25,14 +25,14 @@ header{padding:22px 0;border-bottom:1px solid var(--line);background:#100c19cc;b
 </nav>
 </div></header>
 <main class="wrap">
-<section class="hero"><div class="eyebrow">Интерактивный эффект</div><h1>СКРИМЕР</h1><p>Запусти резкий полноэкранный эффект со звуковым ударом. Подходит для розыгрыша на стриме — запускается только после нажатия кнопки.</p></section>
+<section class="hero"><div class="eyebrow">Интерактивный эффект</div><h1>СКРИМЕР</h1><p>При открытии страницы эффект запускается автоматически. Звук включается, если браузер разрешает автовоспроизведение.</p></section>
 <section class="panel">
 <div class="warning"><span aria-hidden="true">⚠️</span><span><b>Внимание:</b> эффект содержит внезапное пугающее изображение, вспышку и громкий звук. Проверь громкость заранее и не используй его на людях, которым такие эффекты могут навредить.</span></div>
 <div class="controls">
-<button class="start" id="start" type="button">☠ Запустить скример</button>
-<label class="sound"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="78"><output class="sound-value" id="volumeValue">78%</output></label>
+<button class="start" id="enableSound" type="button" hidden>🔊 Включить звук</button>
+<label class="sound"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="100"><output class="sound-value" id="volumeValue">100%</output></label>
 </div>
-<p class="hint">После запуска страница попробует перейти в полноэкранный режим. Для выхода нажми <kbd>Esc</kbd> или кнопку «Выйти». Звук создаётся браузером и не загружается с внешних сайтов.</p>
+<p class="hint">Эффект начинается автоматически и длится около 10 секунд. Звук генерируется браузером. Если он заблокирован, нажми «Включить звук». Полноэкранный режим браузер разрешает включать только после действия пользователя. Выход — <kbd>Esc</kbd> или кнопка «Выйти».</p>
 </section>
 </main>
 <div id="scare" aria-hidden="true">
@@ -61,29 +61,27 @@ header{padding:22px 0;border-bottom:1px solid var(--line);background:#100c19cc;b
 (() => {
  const start=document.getElementById('start'), stop=document.getElementById('stop');
  const scare=document.getElementById('scare'), slider=document.getElementById('volume'), output=document.getElementById('volumeValue');
- let audioContext=null, activeNodes=[], timer=null, stopTimer=null;
+ let audioContext=null, activeNodes=[], stopTimer=null, soundBlocked=false;
  const volume=()=>Number(slider.value)/100;
  slider.addEventListener('input',()=>{output.value=slider.value+'%';output.textContent=slider.value+'%';});
  function clearSound(){for(const node of activeNodes){try{node.stop();}catch{}try{node.disconnect();}catch{}}activeNodes=[];}
- function playStinger(){
+ async function playStinger(){
   if(!volume())return;
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
-  audioContext=audioContext||new Ctx();audioContext.resume().catch(()=>{});
-  const now=audioContext.currentTime, master=audioContext.createGain();master.gain.setValueAtTime(volume()*.72,now);master.gain.exponentialRampToValueAtTime(.001,now+1.55);master.connect(audioContext.destination);activeNodes.push(master);
-  const frequencies=[58,87,174,690];
-  frequencies.forEach((hz,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=i===3?'sawtooth':'triangle';osc.frequency.setValueAtTime(hz*(i===3?1:1),now);osc.frequency.exponentialRampToValueAtTime(Math.max(28,hz*.48),now+1.25);gain.gain.setValueAtTime(i===3?.16:.34,now);gain.gain.exponentialRampToValueAtTime(.001,now+1.45);osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+1.5);activeNodes.push(osc,gain);});
-  const length=Math.floor(audioContext.sampleRate*1.1),buffer=audioContext.createBuffer(1,length,audioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++){const fade=1-i/length;data[i]=(Math.random()*2-1)*fade*fade;}
-  const noise=audioContext.createBufferSource(),ng=audioContext.createGain(),filter=audioContext.createBiquadFilter();noise.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(2400,now);filter.frequency.exponentialRampToValueAtTime(180,now+1.05);ng.gain.setValueAtTime(.7,now);ng.gain.exponentialRampToValueAtTime(.001,now+1.1);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);noise.stop(now+1.12);activeNodes.push(noise,ng,filter);
+  try{audioContext=audioContext||new Ctx();if(audioContext.state==="suspended")await audioContext.resume();}catch{soundBlocked=true;enableSound.hidden=false;return;}
+  if(audioContext.state!=="running"){soundBlocked=true;enableSound.hidden=false;return;}
+  const now=audioContext.currentTime,duration=4.8,master=audioContext.createGain();master.gain.setValueAtTime(volume()*.9,now);master.gain.setValueAtTime(volume()*.9,now+3.4);master.gain.exponentialRampToValueAtTime(.001,now+duration);master.connect(audioContext.destination);activeNodes.push(master);
+  [48,62,92,184,520,760].forEach((hz,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=i>3?"sawtooth":"triangle";osc.frequency.setValueAtTime(hz,now);osc.frequency.exponentialRampToValueAtTime(hz*.62,now+duration);gain.gain.setValueAtTime(i>3?.11:.28,now);gain.gain.setValueAtTime(i>3?.11:.28,now+3.5);gain.gain.exponentialRampToValueAtTime(.001,now+duration);osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+duration);activeNodes.push(osc,gain);});
+  const length=Math.floor(audioContext.sampleRate*4.8),buffer=audioContext.createBuffer(1,length,audioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++){const t=i/length,fade=t<.06?t/.06:(1-t)/.18;data[i]=(Math.random()*2-1)*Math.max(0,Math.min(1,fade))*.85;}
+  const noise=audioContext.createBufferSource(),ng=audioContext.createGain(),filter=audioContext.createBiquadFilter();noise.buffer=buffer;filter.type="lowpass";filter.frequency.setValueAtTime(3200,now);filter.frequency.linearRampToValueAtTime(900,now+duration);ng.gain.setValueAtTime(.72,now);ng.gain.setValueAtTime(.72,now+3.8);ng.gain.exponentialRampToValueAtTime(.001,now+duration);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);noise.stop(now+duration);activeNodes.push(noise,ng,filter);
  }
- async function exitScare(){clearTimeout(timer);clearTimeout(stopTimer);scare.classList.remove('active');scare.setAttribute('aria-hidden','true');clearSound();if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}}
- start.addEventListener('click',async()=>{
-  if(timer||scare.classList.contains('active'))return;
-  try{const p=document.documentElement.requestFullscreen?.();if(p&&typeof p.then==='function')await p.catch(()=>{});}catch{}
-  timer=setTimeout(()=>{timer=null;scare.classList.add('active');scare.setAttribute('aria-hidden','false');playStinger();stopTimer=setTimeout(exitScare,6500);},1250);
- });
- stop.addEventListener('click',exitScare);
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(timer||scare.classList.contains('active')))exitScare();});
- document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&scare.classList.contains('active'))exitScare();});
+ const enableSound=document.getElementById("enableSound");
+ async function exitScare(){clearTimeout(stopTimer);scare.classList.remove("active");scare.setAttribute("aria-hidden","true");clearSound();if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}}
+ enableSound.addEventListener("click",async()=>{enableSound.hidden=true;soundBlocked=false;await playStinger();if(soundBlocked)enableSound.hidden=false;});
+ stop.addEventListener("click",exitScare);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&scare.classList.contains("active"))exitScare();});
+ window.addEventListener("pagehide",clearSound,{once:true});
+ requestAnimationFrame(()=>{scare.classList.add("active");scare.setAttribute("aria-hidden","false");playStinger();stopTimer=setTimeout(exitScare,10000);});
 })();
 </script>
 </body></html>

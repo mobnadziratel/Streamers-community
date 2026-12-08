@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711">
+<meta name="description" content="Скример — интерактивный эффект для стримеров.">
+<title>Скример — Streamers Community</title>
+<style>
+:root{color-scheme:dark;--bg:#090711;--panel:#171222;--text:#f7f3ff;--muted:#aaa0bc;--accent:#a98bff;--line:rgba(207,185,255,.17)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#30204a 0,transparent 55%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}body{min-height:100vh}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 32px));margin:auto}
+header{padding:22px 0;border-bottom:1px solid var(--line);background:#100c19cc;backdrop-filter:blur(16px)}.nav{display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:-.04em}.logo{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(140deg,#c7b1ff,#7953cf);color:#160e24;font-size:21px}.site-switch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:13px;background:#171222}.site-switch a{padding:9px 12px;border-radius:9px;color:var(--muted);font-size:13px;font-weight:850;white-space:nowrap}.site-switch a.current{background:linear-gradient(135deg,#a98bff,#7953cf);color:#fff}.hero{padding:55px 0 24px}.eyebrow{color:var(--accent);font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}.hero h1{font-size:clamp(38px,7vw,68px);line-height:1;margin:13px 0;letter-spacing:-.06em}.hero p{color:var(--muted);line-height:1.65;max-width:640px;margin:0}
+.panel{max-width:760px;margin:0 auto 60px;padding:clamp(20px,4vw,36px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#1b1528,#100d18);box-shadow:0 24px 80px #0005}.warning{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid #ffbd5b55;border-radius:14px;background:#ffbd5b0d;color:#f4d8aa;font-size:13px;line-height:1.5}.warning b{color:#ffd18b}.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}.start{border:0;border-radius:14px;padding:16px 23px;background:linear-gradient(135deg,#b99aff,#7953cf);color:white;font:inherit;font-weight:950;font-size:16px;cursor:pointer;box-shadow:0 10px 28px #9066df44;transition:transform .18s,filter .18s}.start:hover{transform:translateY(-2px);filter:brightness(1.1)}.start:focus-visible,.site-switch a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #d5c4ff;outline-offset:3px}.sound{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}.sound input{accent-color:var(--accent);width:130px}.sound-value{min-width:36px;color:var(--text);font-variant-numeric:tabular-nums}.hint{margin:17px 0 0;color:var(--muted);font-size:12px;line-height:1.6}.hint kbd{padding:2px 6px;border:1px solid var(--line);border-radius:5px;background:#ffffff0a;color:var(--text)}
+#scare{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#020104;opacity:0;visibility:hidden;pointer-events:none}#scare.active{visibility:visible;pointer-events:auto;animation:flash-in .12s steps(2,end) forwards}#scare .monster{width:min(94vw,1000px);height:min(88vh,850px);filter:drop-shadow(0 0 45px #a00024);transform:scale(.22) rotate(-5deg);opacity:0}#scare.active .monster{animation:monster-pop .62s cubic-bezier(.08,.85,.18,1) forwards,monster-shake .09s .62s infinite}#scare .noise{position:absolute;inset:0;opacity:.13;pointer-events:none;background-image:repeating-linear-gradient(0deg,transparent 0 3px,#fff 4px,transparent 5px 8px);mix-blend-mode:screen}#scare .exit{position:absolute;top:18px;right:18px;border:1px solid #ffffff66;border-radius:11px;padding:10px 14px;background:#09030bcc;color:white;font:inherit;font-weight:800;cursor:pointer}
+@keyframes flash-in{0%{opacity:0;background:#fff}35%{opacity:1;background:#fff}100%{opacity:1;background:#020104}}@keyframes monster-pop{0%{opacity:0;transform:scale(.18) rotate(-8deg)}65%{opacity:1;transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}@keyframes monster-shake{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(7px,-4px) scale(1.015)}50%{transform:translate(-6px,5px) scale(.99)}75%{transform:translate(4px,3px) scale(1.01)}}
+@media(max-width:700px){.nav{flex-wrap:wrap}.site-switch{order:3;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.site-switch a{text-align:center;padding:9px 3px;font-size:11px}.hero{padding:38px 0 20px}.panel{margin-bottom:30px}.controls{align-items:stretch}.start{width:100%}.sound{justify-content:space-between;width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+<a class="brand" href="/"><span class="logo" aria-hidden="true">SC</span><span>Streamers Community</span></a>
+<nav class="site-switch" aria-label="Страницы сайта">
+<a href="/">Главная</a><a href="/widgets">Виджеты</a><a href="/ad">Реклама</a><a href="/screamer" class="current" aria-current="page">Скример</a>
+</nav>
+</div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">Интерактивный эффект</div><h1>СКРИМЕР</h1><p>Запусти резкий полноэкранный эффект со звуковым ударом. Подходит для розыгрыша на стриме — запускается только после нажатия кнопки.</p></section>
+<section class="panel">
+<div class="warning"><span aria-hidden="true">⚠️</span><span><b>Внимание:</b> эффект содержит внезапное пугающее изображение, вспышку и громкий звук. Проверь громкость заранее и не используй его на людях, которым такие эффекты могут навредить.</span></div>
+<div class="controls">
+<button class="start" id="start" type="button">☠ Запустить скример</button>
+<label class="sound"><span>Громкость</span><input id="volume" type="range" min="0" max="100" value="78"><output class="sound-value" id="volumeValue">78%</output></label>
+</div>
+<p class="hint">После запуска страница попробует перейти в полноэкранный режим. Для выхода нажми <kbd>Esc</kbd> или кнопку «Выйти». Звук создаётся браузером и не загружается с внешних сайтов.</p>
+</section>
+</main>
+<div id="scare" aria-hidden="true">
+<svg class="monster" viewBox="0 0 900 760" role="img" aria-label="Стилизованное пугающее лицо монстра">
+<defs>
+<radialGradient id="skin" cx="48%" cy="35%" r="65%"><stop stop-color="#f0d7c8"/><stop offset=".48" stop-color="#9f7779"/><stop offset="1" stop-color="#210d1a"/></radialGradient>
+<radialGradient id="mouth"><stop stop-color="#020104"/><stop offset=".78" stop-color="#090207"/><stop offset="1" stop-color="#5a1026"/></radialGradient>
+<filter id="rough"><feTurbulence baseFrequency=".025" numOctaves="3" seed="8" type="fractalNoise" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="13"/></filter>
+</defs>
+<path d="M450 40C240 8 82 176 95 402c10 205 152 323 355 328 205-5 345-126 355-328C818 176 660 8 450 40Z" fill="url(#skin)" stroke="#180713" stroke-width="24" filter="url(#rough)"/>
+<path d="M140 295Q270 155 410 288Q280 390 140 295Z" fill="#100711"/><path d="M490 288Q635 150 760 285Q635 390 490 288Z" fill="#100711"/>
+<ellipse cx="282" cy="292" rx="63" ry="48" fill="#f3f0dc"/><ellipse cx="624" cy="290" rx="63" ry="48" fill="#f3f0dc"/>
+<ellipse cx="295" cy="295" rx="25" ry="38" fill="#d3002e"/><ellipse cx="610" cy="293" rx="25" ry="38" fill="#d3002e"/><circle cx="301" cy="286" r="10" fill="#fff"/>
+<path d="M110 245Q260 100 420 238L395 275Q255 220 130 300Z M485 238Q660 95 790 240L770 300Q640 218 505 275Z" fill="#1b0813"/>
+<path d="M407 340Q450 315 493 340L473 422Q450 443 428 421Z" fill="#3c1722"/>
+<path d="M250 485Q450 420 650 485Q610 690 450 690Q290 690 250 485Z" fill="url(#mouth)" stroke="#18030d" stroke-width="25"/>
+<path d="M275 490Q450 450 625 490L608 535Q450 515 292 535Z" fill="#eee2d5"/>
+<path d="M302 637Q450 580 598 637Q450 720 302 637Z" fill="#8f1831"/>
+<g fill="#f6eee5" stroke="#4b1826" stroke-width="5"><path d="M320 530l28 2-6 68Z"/><path d="M378 523l30 0-12 75Z"/><path d="M440 520l28 0-12 78Z"/><path d="M500 523l30-2-12 75Z"/><path d="M558 530l27-4-22 72Z"/></g>
+<path d="M210 160l-45-72 105 44M680 140l68-66-22 111" fill="#3a1724" stroke="#1b0711" stroke-width="16"/>
+<path d="M160 430Q205 470 230 520M735 420Q695 470 670 520" fill="none" stroke="#4b1b2b" stroke-width="13" stroke-linecap="round"/>
+</svg>
+<div class="noise"></div><button class="exit" id="stop" type="button">✕ Выйти</button>
+</div>
+<script>
+(() => {
+ const start=document.getElementById('start'), stop=document.getElementById('stop');
+ const scare=document.getElementById('scare'), slider=document.getElementById('volume'), output=document.getElementById('volumeValue');
+ let audioContext=null, activeNodes=[], timer=null, stopTimer=null;
+ const volume=()=>Number(slider.value)/100;
+ slider.addEventListener('input',()=>{output.value=slider.value+'%';output.textContent=slider.value+'%';});
+ function clearSound(){for(const node of activeNodes){try{node.stop();}catch{}try{node.disconnect();}catch{}}activeNodes=[];}
+ function playStinger(){
+  if(!volume())return;
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  audioContext=audioContext||new Ctx();audioContext.resume().catch(()=>{});
+  const now=audioContext.currentTime, master=audioContext.createGain();master.gain.setValueAtTime(volume()*.72,now);master.gain.exponentialRampToValueAtTime(.001,now+1.55);master.connect(audioContext.destination);activeNodes.push(master);
+  const frequencies=[58,87,174,690];
+  frequencies.forEach((hz,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type=i===3?'sawtooth':'triangle';osc.frequency.setValueAtTime(hz*(i===3?1:1),now);osc.frequency.exponentialRampToValueAtTime(Math.max(28,hz*.48),now+1.25);gain.gain.setValueAtTime(i===3?.16:.34,now);gain.gain.exponentialRampToValueAtTime(.001,now+1.45);osc.connect(gain);gain.connect(master);osc.start(now);osc.stop(now+1.5);activeNodes.push(osc,gain);});
+  const length=Math.floor(audioContext.sampleRate*1.1),buffer=audioContext.createBuffer(1,length,audioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<length;i++){const fade=1-i/length;data[i]=(Math.random()*2-1)*fade*fade;}
+  const noise=audioContext.createBufferSource(),ng=audioContext.createGain(),filter=audioContext.createBiquadFilter();noise.buffer=buffer;filter.type='lowpass';filter.frequency.setValueAtTime(2400,now);filter.frequency.exponentialRampToValueAtTime(180,now+1.05);ng.gain.setValueAtTime(.7,now);ng.gain.exponentialRampToValueAtTime(.001,now+1.1);noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);noise.stop(now+1.12);activeNodes.push(noise,ng,filter);
+ }
+ async function exitScare(){clearTimeout(timer);clearTimeout(stopTimer);scare.classList.remove('active');scare.setAttribute('aria-hidden','true');clearSound();if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}}
+ start.addEventListener('click',async()=>{
+  if(timer||scare.classList.contains('active'))return;
+  try{const p=document.documentElement.requestFullscreen?.();if(p&&typeof p.then==='function')await p.catch(()=>{});}catch{}
+  timer=setTimeout(()=>{timer=null;scare.classList.add('active');scare.setAttribute('aria-hidden','false');playStinger();stopTimer=setTimeout(exitScare,6500);},1250);
+ });
+ stop.addEventListener('click',exitScare);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(timer||scare.classList.contains('active')))exitScare();});
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&scare.classList.contains('active'))exitScare();});
+})();
+</script>
+</body></html>

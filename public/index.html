@@ -4951,4 +4951,9 @@ header .theme-toggle{flex:0 0 auto}
 <style id="nizina-text">
 /* «Низина твича» — тот же размер и шрифт, что у остальных заголовков разделов */
 .lowlands-wordmark{display:block;font-family:var(--f-head,"Unbounded","Arial Black",Impact,sans-serif);font-style:normal;font-weight:800;font-size:clamp(17px,2.4vw,24px);line-height:1.2;letter-spacing:-.03em;text-transform:uppercase;color:var(--text);text-shadow:2px 2px 0 #c0368a;transform:none;padding:0}
+
+/* Final navigation layout: four equal, non-wrapping tabs. */
+.site-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-wrap:nowrap!important;min-width:0;max-width:100%;gap:4px!important}
+.site-switch a{display:flex!important;align-items:center;justify-content:center;min-width:0!important;max-width:100%;padding:9px 5px!important;white-space:nowrap!important;text-align:center;overflow:hidden;text-overflow:clip}
+@media(max-width:700px){.nav{min-width:0}.site-switch{order:3;width:100%!important;flex:0 0 100%!important}.site-switch a{font-size:clamp(9px,2.8vw,12px)!important;padding:9px 2px!important}}
 </style>

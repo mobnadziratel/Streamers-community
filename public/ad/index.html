@@ -667,6 +667,10 @@ html[data-theme="light"] .qr-label{
 /* Rounded QR corners while preserving a clean, scannable code. */
 .ad-qr-wrap{box-sizing:border-box!important;padding:5px!important;border-radius:10px!important;background:#fff!important;overflow:hidden!important}
 .ad-qr{width:100%;height:100%;border-radius:0!important;overflow:hidden!important}.ad-qr svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
+
+/* Keep all four navigation links on one row on narrow screens. */
+@media(max-width:650px){.site-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch;gap:4px!important;width:100%;min-width:0;justify-content:stretch!important}.site-switch a{display:flex;align-items:center;justify-content:center;min-width:0;flex:initial!important;padding:8px 3px!important;font-size:clamp(10px,3vw,12px)!important;white-space:nowrap;text-align:center}}
+@media(max-width:360px){.site-switch{gap:2px!important;padding:3px!important}.site-switch a{font-size:10px!important;padding:8px 1px!important}}
 </style>
 <script>try{if(localStorage.getItem('ssc-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style id="ny-critical">html{background:#091426;color-scheme:dark}html[data-theme="light"]{background:#eaf4fb;color-scheme:light}</style>

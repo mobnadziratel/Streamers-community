@@ -2313,6 +2313,11 @@ html:root:root:root body body.fx-tab-active #ny-snow{display:none!important}
  html:root:root:root body .wd-body{grid-template-columns:minmax(0,1fr)}
  html:root:root:root body .wd-sticky{position:static;order:-1}
 }
+
+/* Final navigation layout: four equal, non-wrapping tabs. */
+.site-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-wrap:nowrap!important;min-width:0;max-width:100%;gap:4px!important}
+.site-switch a{display:flex!important;align-items:center;justify-content:center;min-width:0!important;max-width:100%;padding:9px 5px!important;white-space:nowrap!important;text-align:center;overflow:hidden;text-overflow:clip}
+@media(max-width:700px){.nav{min-width:0}.site-switch{order:3;width:100%!important;flex:0 0 100%!important}.site-switch a{font-size:clamp(9px,2.8vw,12px)!important;padding:9px 2px!important}}
 </style>
 </head><body>
 <header><div class="wrap nav">

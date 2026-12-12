@@ -20,3 +20,23 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* Строка вкладок на телефоне: активная вкладка всегда видна (прокручиваем строку к ней) */
+(function () {
+  function center() {
+    document.querySelectorAll(".tabs").forEach(function (t) {
+      var a = t.querySelector(".tab-button.active, .tab-button[aria-selected=\"true\"]");
+      if (!a || t.scrollWidth <= t.clientWidth + 2) return;
+      var left = t.scrollLeft + (a.getBoundingClientRect().left - t.getBoundingClientRect().left) - (t.clientWidth - a.offsetWidth) / 2;
+      try { t.scrollTo({ left: Math.max(0, left), behavior: "smooth" }); } catch (_) { t.scrollLeft = Math.max(0, left); }
+    });
+  }
+  function init() {
+    center();
+    document.querySelectorAll(".tabs").forEach(function (t) {
+      new MutationObserver(function () { setTimeout(center, 30); }).observe(t, { subtree: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
+    });
+    window.addEventListener("resize", center);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();

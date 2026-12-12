@@ -24,3 +24,129 @@ html:root:root:root body header{padding-top:0!important;padding-bottom:0!importa
 @media(max-width:640px){html:root:root:root body header .theme-toggle #themeLabel{display:none!important}html:root:root:root body header .theme-toggle{padding:0!important;width:42px!important;height:42px!important;justify-content:center!important;display:inline-flex!important;align-items:center}}
 /* шапка всегда поверх контента страницы, но ниже окон профиля/клипа/кнопки «наверх» */
 html:root:root:root body header{z-index:800!important}
+
+/* ===================== Разделы: заголовок «Низина твича» и сворачивание ===================== */
+html:root:root:root body .category-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 18px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+html:root:root:root body .category-head .category-title{flex:1 1 auto;margin:0!important;padding:0!important;border:0!important}
+html:root:root:root body .category-title--lowlands,html:root:root:root body .category-title--lowlands .category-toggle,html:root:root:root body .category-title--lowlands::before{color:#ff7ac6!important}
+html[data-theme="light"]:root:root:root body .category-title--lowlands,html[data-theme="light"]:root:root:root body .category-title--lowlands .category-toggle,html[data-theme="light"]:root:root:root body .category-title--lowlands::before{color:#c0258a!important}
+html:root:root:root body .lowlands-channel-link{flex:none;display:inline-flex;align-items:center;padding:9px 14px;border:2px solid var(--line)!important;border-radius:7px!important;background:var(--panel);color:var(--text)!important;font:800 13px/1 var(--f-body);text-decoration:none;box-shadow:3px 3px 0 var(--hard);transition:transform .12s,box-shadow .12s}
+html:root:root:root body .lowlands-channel-link:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--hard);border-color:var(--accent2)!important}
+
+html:root:root:root body .category-title.is-toggle{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+html:root:root:root body .category-toggle{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;margin:0;padding:2px 0;background:none!important;border:0!important;box-shadow:none!important;font:inherit;color:inherit;text-transform:inherit;letter-spacing:inherit;text-align:left;cursor:pointer}
+html:root:root:root body .category-toggle:focus-visible{outline:3px solid var(--accent2);outline-offset:4px;border-radius:6px}
+html:root:root:root body .cat-count{display:none;margin-left:auto;min-width:30px;padding:4px 9px;border-radius:7px;background:var(--accent);color:#fff;font:800 12px/1 var(--f-body);text-align:center;letter-spacing:0}
+html:root:root:root body .category.is-collapsed .cat-count:not(:empty){display:inline-block}
+html:root:root:root body .cat-chev{flex:none;margin-left:auto;width:9px;height:9px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s;opacity:.85}
+html:root:root:root body .category.is-collapsed .cat-chev{margin-left:10px;transform:rotate(-45deg) translate(-1px,-1px)}
+html:root:root:root body .category.is-collapsed .grid{display:none!important}
+html:root:root:root body.is-searching .category.is-collapsed .grid{display:grid!important}
+html:root:root:root body .category.is-collapsed{margin-bottom:6px}
+html:root:root:root body .category.cat-expanding .grid{animation:cat-in .24s ease-out}
+@keyframes cat-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+html:root:root:root body .category-tools{display:flex;justify-content:flex-end;gap:8px;margin:-6px 0 14px}
+html:root:root:root body .category-tool{padding:8px 13px;border:2px solid var(--line);border-radius:7px;background:var(--panel);color:var(--muted);font:800 12px/1 var(--f-body);cursor:pointer;transition:color .12s,border-color .12s}
+html:root:root:root body .category-tool:hover{color:var(--text);border-color:var(--accent2)}
+@media(prefers-reduced-motion:reduce){html:root:root:root body .category.cat-expanding .grid{animation:none}html:root:root:root body .cat-chev{transition:none}}
+
+/* ===================== Нижняя полоса, снеговики, кнопка «наверх» ===================== */
+html:root:root:root body .back-to-top{right:112px!important;bottom:52px!important;z-index:900!important}
+html:root:root:root body .winter-mascot{z-index:910}
+html:root:root:root body footer{padding-bottom:72px!important}
+
+/* ===================== Выбор стримеров для клипов ===================== */
+html:root:root:root body .clip-streamer-option{min-width:0;box-sizing:border-box}
+
+/* ===================== ТЕЛЕФОННАЯ ВЕРСИЯ ===================== */
+@media(max-width:900px){
+ html:root:root:root body .back-to-top{right:14px!important;bottom:calc(36px + 14px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:700px){
+ /* каркас и отступы */
+ html:root:root:root body .wrap,html:root:root:root body main.wrap{width:calc(100% - 28px)!important}
+ html:root:root:root body header .wrap.nav,html:root:root:root body header .nav{width:calc(100% - 28px)!important}
+ html:root:root:root body .winter-mascot{display:none!important}
+
+ /* шапка: компактный бренд, кнопка темы-иконка, вкладки сайта на всю ширину */
+ html:root:root:root body header .wrap.nav,html:root:root:root body header .nav{padding:8px 0!important;min-height:0!important;row-gap:7px!important;column-gap:10px!important}
+ html:root:root:root body header .logo{width:38px!important;height:38px!important;flex:none}
+ html:root:root:root body header .brand-top,html:root:root:root body header .brand-bottom{display:none!important}
+ html:root:root:root body header .brand-wordmark{width:auto!important;height:auto!important;min-width:0}
+ html:root:root:root body header .brand-main{font-size:15px!important;line-height:1.15!important;white-space:normal!important}
+ html:root:root:root body header .theme-toggle{width:40px!important;height:40px!important}
+ html:root:root:root body header .site-switch{width:100%!important;max-width:none!important}
+ html:root:root:root body header .site-switch a{padding:10px 0!important;font-size:13px!important}
+ html:root:root:root body header::after{height:9px!important;bottom:-10px!important}
+
+ /* заголовок страницы и счётчик до Нового года */
+ html:root:root:root body .hero{padding:20px 0 10px!important}
+ html:root:root:root body h1{font-size:clamp(24px,8vw,34px)!important;line-height:1.1!important}
+ html:root:root:root body h1 span,html:root:root:root body .hero h1 span{box-shadow:4px 4px 0 var(--hard)!important}
+ html:root:root:root body .lead{font-size:14px!important;padding-left:10px!important;margin-top:12px!important}
+ html:root:root:root body .ny-countdown{font-size:12px!important;padding:6px 11px!important;margin-top:12px!important;gap:7px!important}
+ html:root:root:root body .ny-countdown b{font-size:13px!important}
+
+ /* вкладки: одна прокручиваемая строка вместо больших кнопок */
+ html:root:root:root body .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:8px!important;margin:8px -14px 16px!important;padding:2px 14px 10px!important;scroll-snap-type:x proximity}
+ html:root:root:root body .tabs::-webkit-scrollbar{display:none}
+ html:root:root:root body .tabs .tab-button{flex:none!important;scroll-snap-align:start;min-height:44px;padding:11px 16px!important;font-size:11px!important}
+
+ /* панель инструментов и поля ввода: крупнее, шрифт 16px — iOS не увеличивает страницу при фокусе */
+ html:root:root:root body .toolbar{gap:10px!important}
+ html:root:root:root body .search input,html:root:root:root body input[type=search],html:root:root:root body .toolbar input{min-height:46px;font-size:16px!important}
+ html:root:root:root body .random-streamer-button,html:root:root:root body .refresh-clips{min-height:44px}
+ html:root:root:root body select{min-height:44px;font-size:16px!important}
+ html:root:root:root body input[type=text],html:root:root:root body input[type=url],html:root:root:root body input[type=number],html:root:root:root body textarea{font-size:16px!important}
+
+ /* разделы и карточки */
+ html:root:root:root body .category-title{font-size:17px!important;margin-bottom:14px!important}
+ html:root:root:root body .category-toggle{min-height:44px}
+ html:root:root:root body .category-tools{margin:-4px 0 12px}
+ html:root:root:root body .category-tool{flex:1;padding:12px 8px}
+ html:root:root:root body .grid{gap:12px!important}
+ html:root:root:root body .streamer{padding:14px!important}
+ html:root:root:root body .card-social-icon{flex:none;width:36px!important;height:36px!important}
+ html:root:root:root body .moderates-channel,html:root:root:root body .moderates-tag{min-height:36px;padding:7px 12px!important;font-size:13px}
+ html:root:root:root body .lowlands-channel-link{padding:11px 12px}
+ html:root:root:root body .category-head{gap:8px 10px}
+ html:root:root:root body #wallPanel a{display:inline-flex;align-items:center;min-height:40px}
+
+ /* нижняя полоса компактнее, кнопка «наверх» над ней */
+ html:root:root:root body #winter-snowdrift{height:30px!important;border-top-width:3px!important}
+ html:root:root:root body .winter-ticker-label{font-size:11px!important}
+ html:root:root:root body #winter-live-ticker{font-size:12px!important}
+ html:root:root:root body .back-to-top{width:48px!important;height:48px!important;padding:0!important;bottom:calc(30px + 14px + env(safe-area-inset-bottom,0px))!important;right:14px!important}
+ html:root:root:root body footer{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+
+ /* виджеты: меньше вложенных рамок, пресеты прокручиваются в строку */
+ html:root:root:root body .wd-panel{padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+ html:root:root:root body .wd-panel::before,html:root:root:root body .wd-panel::after{display:none!important}
+ html:root:root:root body .wd-head h2{font-size:22px}
+ html:root:root:root body .wd-lead{font-size:14px}
+ html:root:root:root body .wd-card{padding:14px!important}
+ html:root:root:root body .wd-presets{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 16px;padding:2px 14px 8px}
+ html:root:root:root body .wd-presets::-webkit-scrollbar{display:none}
+ html:root:root:root body .fx-chip{flex:none;min-height:42px}
+ html:root:root:root body .wd-btn{min-height:46px;width:100%}
+ html:root:root:root body .wd-controls{grid-template-columns:minmax(0,1fr)!important}
+ html:root:root:root body .wd-controls input[type=range]{min-height:32px}
+ html:root:root:root body .wd-link-grid{display:grid!important;grid-template-columns:minmax(0,1fr)}
+ html:root:root:root body .wd-link-grid .chat-field{flex:none}
+ html:root:root:root body .clip-filter select{min-height:44px}
+}
+@media(max-width:380px){
+ html:root:root:root body h1{font-size:23px!important}
+ html:root:root:root body header .brand-main{font-size:14px!important}
+ html:root:root:root body .tabs .tab-button{padding:11px 13px!important}
+}
+
+/* вкладки на телефоне: ширина по содержимому (старое правило растягивало кнопки на всю строку) */
+@media(max-width:700px){
+ html:root:root:root body .tabs .tab-button{width:auto!important;min-width:0!important;max-width:none!important;flex:0 0 auto!important}
+}
+/* на сенсорных экранах эффект «приподнятой» карточки не залипает после касания */
+@media(hover:none){
+ html:root:root:root body .streamer:hover,html:root:root:root body .clip-card:hover,html:root:root:root body .pack:hover,html:root:root:root body .special:hover,html:root:root:root body .game-card:hover,html:root:root:root body .music-card:hover{transform:none!important;border-color:var(--line)!important;box-shadow:inset 0 3px 0 rgba(255,255,255,.85),5px 5px 0 var(--hard)!important}
+ html:root:root:root body .tab-button:hover,html:root:root:root body .random-streamer-button:hover,html:root:root:root body .wd-btn:hover,html:root:root:root body .fx-chip:hover{transform:none}
+}

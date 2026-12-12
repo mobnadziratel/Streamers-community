@@ -2610,7 +2610,7 @@ body{padding-bottom:54px!important}
  .brand-wordmark{max-width:none;min-width:0}
  .brand-wordmark .brand-main{font-size:clamp(13px,3.7vw,16px)!important;white-space:normal;overflow-wrap:anywhere}
  .brand-wordmark .brand-top,.brand-wordmark .brand-bottom{font-size:9px!important}
- .site-switch{grid-column:1/-1;grid-row:2;order:initial;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+ .site-switch{grid-column:1/-1;grid-row:2;order:initial;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
  .site-switch a{min-height:40px;display:flex;align-items:center;justify-content:center;padding:8px 6px;font-size:12px}
  .theme-toggle{grid-column:2;grid-row:2;align-self:stretch;min-height:40px;margin:0!important;padding:8px 10px!important;white-space:nowrap;font-size:11px!important}
  main.wrap{padding-top:0}
@@ -2710,18 +2710,15 @@ img,video,iframe{max-width:100%}
 .category-title .category-logo-16{color:#fff!important;background:#000!important;border:1px solid #222!important;box-shadow:0 5px 18px #0005!important;text-shadow:none!important;isolation:isolate}.lowlands-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 18px;min-height:0}.lowlands-logo-link{display:flex;align-items:center;justify-content:flex-start;flex:0 1 320px;width:min(320px,72vw);min-height:0;overflow:visible}.lowlands-logo{display:block;width:min(320px,100%);height:auto;max-height:none;object-fit:contain;object-position:left center;opacity:1!important;visibility:visible!important;filter:none!important}.lowlands-channel-link{flex:0 0 auto}@media(max-width:560px){.lowlands-heading{align-items:flex-start;gap:10px}.lowlands-logo-link{flex-basis:100%;width:min(320px,86vw)}.lowlands-logo{width:100%;height:auto}.lowlands-channel-link{font-size:12px}}
 
 .wanted-credit{display:block;margin-top:5px;font-size:.62em;line-height:1.2;font-weight:400;opacity:.82}
-
-/* Keep all four navigation links on one row on narrow screens. */
-@media(max-width:650px){.site-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch;gap:4px!important;width:100%;min-width:0;justify-content:stretch!important}.site-switch a{display:flex;align-items:center;justify-content:center;min-width:0;flex:initial!important;padding:8px 3px!important;font-size:clamp(10px,3vw,12px)!important;white-space:nowrap;text-align:center}}
-@media(max-width:360px){.site-switch{gap:2px!important;padding:3px!important}.site-switch a{font-size:10px!important;padding:8px 1px!important}}
 </style>
 <script>try{var t=localStorage.getItem('small-streamers-theme');if(t==='light')document.documentElement.dataset.theme='light'}catch(e){}</script>
 <style id="ny-critical">html{background:#091426;color-scheme:dark}html[data-theme="light"]{background:#eaf4fb;color-scheme:light}</style>
 <link rel="stylesheet" href="/newyear.css?v=3">
-<link rel="stylesheet" href="/site-ux.css?v=2">
+<link rel="stylesheet" href="/site-ux.css?v=4">
 <script src="/newyear.js?v=2" defer></script>
-<script src="/site-ux.js?v=2" defer></script>
+<script src="/site-ux.js?v=3" defer></script>
 <script src="/logo-cars.js?v=1" defer></script>
+<script src="/categories.js?v=1" defer></script>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -2732,7 +2729,7 @@ img,video,iframe{max-width:100%}
       <path d="M36.5 5.5v5M34 8h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
   </span><span class="brand-wordmark" id="brandWordmark" data-brand-state="streamers" aria-label="Модераторское Стримерское комьюнити Наше"><span class="brand-top" id="brandTop">Модераторское</span><span class="brand-main" id="brandMain"><span id="brandMainLead">Стримерское</span> комьюнити</span><span class="brand-bottom" id="brandBottom">Наше</span></span></span>
-  <nav class="site-switch" aria-label="Страницы сайта"><a href="/" aria-current="page" class="current">Главная</a><a href="/widgets">Виджеты</a><a href="/ad">Реклама</a><a href="/screamer">Скример</a></nav>
+  <nav class="site-switch" aria-label="Страницы сайта"><a href="/" aria-current="page" class="current">Главная</a><a href="/widgets">Виджеты</a><a href="/ad">Реклама</a></nav>
   <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему"><span class="theme-icon" id="themeIcon">☀️</span><span id="themeLabel">Светлая тема</span></button>
 </div></header>
 <main class="wrap">
@@ -2768,13 +2765,13 @@ img,video,iframe{max-width:100%}
       <h2 class="category-title"><span class="category-logo-16" role="img" aria-label="1°6">1°6</span></h2>
       <div class="grid" id="mainGrid"></div>
     </div>
-    <div class="category" id="lowlandsCategory">
-      <div class="lowlands-heading"><a class="lowlands-logo-link" href="https://t.me/Ntwich" target="_blank" rel="noopener noreferrer" aria-label="Канал Низина твича в Telegram"><span class="lowlands-wordmark">Низина твича</span></a><a class="lowlands-channel-link" href="https://t.me/Ntwich" target="_blank" rel="noopener noreferrer">Telegram-канал Низина твича ↗</a></div>
-      <div class="grid" id="lowlandsGrid"></div>
-    </div>
     <div class="category" id="othersCategory">
       <h2 class="category-title">Другие классные стримеры</h2>
       <div class="grid" id="othersGrid"></div>
+    </div>
+    <div class="category" id="lowlandsCategory">
+      <div class="category-head"><h2 class="category-title category-title--lowlands">Низина твича</h2><a class="lowlands-channel-link" href="https://t.me/Ntwich" target="_blank" rel="noopener noreferrer">Telegram-канал ↗</a></div>
+      <div class="grid" id="lowlandsGrid"></div>
     </div>
     <div class="empty" id="empty">Никого не нашли. Попробуй другой ник.</div>
   </section>
@@ -2918,9 +2915,9 @@ const streamers = [
 
   {name:"naktri", url:"https://www.twitch.tv/naktri", group:"lowlands", links:[{label:"DonationAlerts", url:"https://www.donationalerts.com/r/naktri_"}, {label:"YouTube", url:"https://www.youtube.com/@naktri"}]},
 
-  {name:"artemillen", url:"https://www.twitch.tv/artemillen", group:"others", description:"Обнял, брат, связь 😂", links:[{label:"DonationAlerts", url:"https://www.donationalerts.com/r/artemillen"}, {label:"Telegram", url:"https://t.me/artemillen"}, {label:"Instagram", url:"https://www.instagram.com/arte.mln"}, {label:"MemeAlerts", url:"https://memealerts.com/artemillen"}]},
-
   {name:"pingvin397", url:"https://www.twitch.tv/pingvin397", group:"others", links:[]},
+
+  {name:"artemillen", url:"https://www.twitch.tv/artemillen", group:"others", description:"Обнял, брат, связь 😂", links:[{label:"DonationAlerts", url:"https://www.donationalerts.com/r/artemillen"}, {label:"Telegram", url:"https://t.me/artemillen"}, {label:"Instagram", url:"https://www.instagram.com/arte.mln"}, {label:"MemeAlerts", url:"https://memealerts.com/artemillen"}]},
 
   {name:"refferency", url:"https://www.twitch.tv/refferency", group:"lowlands", links:[{label:"Telegram", url:"https://t.me/reffTG"}, {label:"MemeAlerts", url:"https://memealerts.com/refferency"}, {label:"DonationAlerts", url:"https://www.donationalerts.com/r/refferency"}, {label:"DonateX", url:"https://donatex.gg/donate/refferency"}, {label:"Steam", url:"http://steamcommunity.com/id/Refferency/"}, {label:"YouTube", url:"https://www.youtube.com/channel/UCXky08qni5KJMdvxgzA27mA"}]},
 
@@ -4948,12 +4945,4 @@ header .theme-toggle{flex:0 0 auto}
  header .site-switch a{font-size:9px!important;padding:6px 4px!important}
 }
 </style>
-<style id="nizina-text">
-/* «Низина твича» — тот же размер и шрифт, что у остальных заголовков разделов */
-.lowlands-wordmark{display:block;font-family:var(--f-head,"Unbounded","Arial Black",Impact,sans-serif);font-style:normal;font-weight:800;font-size:clamp(17px,2.4vw,24px);line-height:1.2;letter-spacing:-.03em;text-transform:uppercase;color:var(--text);text-shadow:2px 2px 0 #c0368a;transform:none;padding:0}
 
-/* Final navigation layout: four equal, non-wrapping tabs. */
-.site-switch{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-wrap:nowrap!important;min-width:0;max-width:100%;gap:4px!important}
-.site-switch a{display:flex!important;align-items:center;justify-content:center;min-width:0!important;max-width:100%;padding:9px 5px!important;white-space:nowrap!important;text-align:center;overflow:hidden;text-overflow:clip}
-@media(max-width:700px){.nav{min-width:0}.site-switch{order:3;width:100%!important;flex:0 0 100%!important}.site-switch a{font-size:clamp(9px,2.8vw,12px)!important;padding:9px 2px!important}}
-</style>

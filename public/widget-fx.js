@@ -2,13 +2,14 @@
    Сами эффекты рисуют snow-fx.js и garland-fx.js — те же файлы подключены в OBS-страницах оверлеев. */
 (function () {
   "use strict";
-  if (!window.SnowFX || !window.GarlandFX) return;
+  if (!window.SnowFX || !window.GarlandFX || !window.EmoteFX) return;
   var $ = function (id) { return document.getElementById(id); };
 
   // ---- описание контролов ----
   function R(key, label, min, max, step, unit) { return { type: "range", key: key, label: label, min: min, max: max, step: step || 1, unit: unit || "" }; }
   function S(key, label, options, num) { return { type: "select", key: key, label: label, options: options, num: Boolean(num) }; }
   function C(key, label) { return { type: "color", key: key, label: label }; }
+  function T(key, label, placeholder, wide) { return { type: "text", key: key, label: label, placeholder: placeholder || "", wide: Boolean(wide) }; }
   function K(key, label, wide) { return { type: "check", key: key, label: label, wide: Boolean(wide) }; }
 
   var snowControls = [
@@ -83,7 +84,10 @@
       cfg.controls.forEach(function (c) {
         var el = inputs[c.key]; if (!el) return;
         var v = state[c.key];
-        if (c.type === "check") el.checked = Boolean(v); else if (el.value !== String(v)) el.value = String(v);
+        if (c.type === "check") el.checked = Boolean(v);
+        else if (c.type === "text") { if (document.activeElement !== el && el.value !== String(v)) el.value = String(v); }
+        else if (el.value !== String(v)) el.value = String(v);
+        if (c.showIf) { var hide = !c.showIf(state), box = el.closest(".chat-field, .fx-check"); if (box) box.hidden = hide; }
         if (outs[c.key]) outs[c.key].textContent = v + (c.unit || "");
         if (c.disabledIf) { var off = Boolean(c.disabledIf(state)); el.disabled = off; el.closest(".chat-field").style.opacity = off ? "0.45" : ""; }
       });
@@ -104,7 +108,9 @@
         var label = document.createElement("label"); label.htmlFor = id;
         var t = document.createElement("span"); t.textContent = c.label; label.append(t);
         if (c.type === "range") { var out = document.createElement("output"); label.append(out); outs[c.key] = out; }
-        if (c.type === "select") {
+        if (c.type === "text") {
+          input = document.createElement("input"); input.type = "text"; input.maxLength = 25; input.autocomplete = "off"; input.spellcheck = false; input.placeholder = c.placeholder || "";
+        } else if (c.type === "select") {
           input = document.createElement("select");
           c.options.forEach(function (op) { var o = document.createElement("option"); o.value = op[0]; o.textContent = op[1]; input.append(o); });
         } else {
@@ -112,7 +118,7 @@
           if (c.type === "range") { input.min = c.min; input.max = c.max; input.step = c.step; }
         }
         input.id = id;
-        input.addEventListener(c.type === "range" ? "input" : "change", function () {
+        input.addEventListener(c.type === "range" || c.type === "text" ? "input" : "change", function () {
           state[c.key] = (c.type === "range" || c.num) ? Number(input.value) : input.value; emit();
         });
         wrap.append(label, input);
@@ -146,14 +152,15 @@
       var fail = function () { link.focus(); link.select(); status.textContent = "Ссылка выделена — нажми Ctrl+C, чтобы скопировать."; };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link.value).then(done, fail); else fail();
     });
+    if (cfg.testBtn && $(cfg.testBtn)) $(cfg.testBtn).addEventListener("click", function () { if (fx && fx.sample) fx.sample(); });
     $(cfg.reset).addEventListener("click", function () { state = FX.normalize({}); emit(); status.textContent = "Настройки сброшены."; });
 
     // движок работает только пока вкладка открыта
     function sync() {
-      if (!panel.hidden && !fx) { fx = FX.create(canvas, state); updateHint(); }
+      if (!panel.hidden && !fx) { fx = FX.create(canvas, state); updateHint(); if (cfg.demo && fx.demo) fx.demo(true); }
       else if (panel.hidden && fx) { fx.destroy(); fx = null; }
       // пока открыт предпросмотр виджета, праздничный снег самого сайта не мешает оценке
-      document.body.classList.toggle("fx-tab-active", ["snowWidgetPanel", "garlandWidgetPanel"].some(function (id) { var el = $(id); return el && !el.hidden; }));
+      document.body.classList.toggle("fx-tab-active", ["snowWidgetPanel", "garlandWidgetPanel", "emotesWidgetPanel"].some(function (id) { var el = $(id); return el && !el.hidden; }));
     }
     new MutationObserver(sync).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
     emit(); sync();
@@ -206,5 +213,38 @@
         inputs.forEach(function (inp, i) { if (inp.value !== s.colors[i]) inp.value = s.colors[i]; });
       };
     }
+  });
+
+  // ---- смайлы ----
+  var emoteAnims = [["float", "Всплытие"], ["rain", "Дождь"], ["burst", "Салют"], ["bounce", "Прыгуны"], ["wave", "Волна"], ["pop", "Всплеск"], ["spiral", "Спираль"], ["rocket", "Ракеты"], ["spotlight", "В центре"], ["mix", "Случайная"]];
+  var emotesControls = [
+    T("channel", "Канал Twitch", "например, rueumur", true),
+    S("anim", "Анимация", emoteAnims),
+    R("size", "Размер смайлов", 24, 240, 1, " px"),
+    R("sizeVar", "Разброс размеров", 0, 60, 1, "%"),
+    R("speed", "Скорость", 1, 100),
+    R("opacity", "Непрозрачность", 20, 100, 1, "%"),
+    R("max", "Максимум на экране", 5, 300),
+    R("perMessage", "Смайлов из одного сообщения", 1, 10),
+    R("gap", "Пауза между сообщениями зрителя (сек)", 0, 10),
+    S("origin", "Откуда вылетает салют", [["center", "Из центра"], ["bottom", "Снизу вверх"], ["random", "Из случайной точки"]]),
+    S("wave", "Направление волны", [["ltr", "Слева направо"], ["rtl", "Справа налево"], ["both", "В обе стороны"]]),
+    K("unique", "Одинаковые смайлы из одного сообщения показывать один раз", true),
+    K("thirdParty", "Смайлы 7TV, BTTV и FFZ", false),
+    K("emoji", "Обычные эмодзи 😀", false),
+    K("spin", "Вращение и покачивание", false),
+    K("glow", "Свечение и тень", false)
+  ];
+  emotesControls.forEach(function (c) {
+    if (c.key === "origin") c.showIf = function (st) { return st.anim === "burst" || st.anim === "mix"; };
+    if (c.key === "wave") c.showIf = function (st) { return st.anim === "wave" || st.anim === "mix"; };
+  });
+  build({
+    panel: "emotesWidgetPanel", canvas: "emotesStage", box: "emotesControls", link: "emotesLink", status: "emotesStatus", copy: "emotesCopy", reset: "emotesReset",
+    bg: "emotesBg", preview: "emotesPreview", presets: "emotesPresets", FX: EmoteFX, page: "/emotes-overlay.html", store: "ssc-widget-emotes", controls: emotesControls,
+    demo: true, testBtn: "emotesTest",
+    presetList: emoteAnims.map(function (a) {
+      return { name: a[1], apply: function (st) { return Object.assign({}, st, { anim: a[0] }); }, active: function (st) { return st.anim === a[0]; } };
+    })
   });
 })();

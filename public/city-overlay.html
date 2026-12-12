@@ -46,6 +46,10 @@ function loadEmoteImage(name,url,fallbackUrl){
  };
  img.src=url;
 }
+// В режимах «только текст» и «только смайлики» нужно знать, какие слова — смайлы 7TV/BTTV/FFZ.
+// Поэтому сообщения, пришедшие до загрузки словаря, ждут его (не дольше 3,5 с).
+let emotesReady=false,resolveEmotesReady=()=>{};
+const emotesReadyPromise=new Promise(res=>{resolveEmotesReady=res;setTimeout(res,3500)}).then(()=>{emotesReady=true});
 async function loadChatEmotes(){
  const login=channel||"rueumur";
  try{
@@ -404,7 +408,7 @@ function connect(){
    const tagPart=line.startsWith("@")?line.slice(1,line.indexOf(" ")).split(";"):[];
    const tags=Object.fromEntries(tagPart.map(x=>{const i=x.indexOf("=");return i<0?[x,""]:[x.slice(0,i),x.slice(i+1)]}));
    const match=line.match(/:([a-zA-Z0-9_]{1,25})![^ ]+ PRIVMSG #\S+ :(.*)$/);
-   if(match){const text=match[2].replace(/[\r\n\t]/g," ");nativeEmotesFromTag(tags.emotes||"",text);addPerson(match[1],(tags.badges||"").split(",").filter(Boolean),tags["user-type"]||"",text)}
+   if(match){const text=match[2].replace(/[\r\n\t]/g," ");nativeEmotesFromTag(tags.emotes||"",text);{const who=match[1],badgeList=(tags.badges||"").split(",").filter(Boolean),ut=tags["user-type"]||"",deliver=()=>addPerson(who,badgeList,ut,text);if(!emotesReady&&(bubbleMode==="text"||bubbleMode==="emotes"))emotesReadyPromise.then(deliver);else deliver()}}
   }
  };
  ws.onerror=()=>{if(socket===ws)scheduleReconnect()};
@@ -423,7 +427,7 @@ watchdogTimer=setInterval(()=>{
 },15000);
 window.addEventListener("online",()=>{if(!stopped&&!preview&&(!socket||socket.readyState>1))connect()});
 
-window.addEventListener("resize",resize);resize();loadTwitchBadges();loadChatEmotes();connect();requestAnimationFrame(frame);
+window.addEventListener("resize",resize);resize();loadTwitchBadges();loadChatEmotes().finally(()=>resolveEmotesReady());connect();requestAnimationFrame(frame);
 window.addEventListener("beforeunload",()=>{stopped=true;clearTimeout(retryTimer);clearInterval(watchdogTimer);if(socket)socket.close()});
 })();
 </script>

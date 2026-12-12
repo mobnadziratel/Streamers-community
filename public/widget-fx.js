@@ -216,7 +216,7 @@
   });
 
   // ---- смайлы ----
-  var emoteAnims = [["float", "Всплытие"], ["rain", "Дождь"], ["burst", "Салют"], ["bounce", "Прыгуны"], ["rebound", "Отскок"], ["wave", "Волна"], ["pop", "Всплеск"], ["spiral", "Спираль"], ["rocket", "Ракеты"], ["spotlight", "В центре"], ["mix", "Случайная"]];
+  var emoteAnims = [["float", "Всплытие"], ["rain", "Дождь"], ["burst", "Салют"], ["bounce", "Прыгуны"], ["rebound", "Отскок"], ["wallbounce", "От стенок"], ["wave", "Волна"], ["pop", "Всплеск"], ["spiral", "Спираль"], ["rocket", "Ракеты"], ["spotlight", "В центре"], ["mix", "Случайная"]];
   var emotesControls = [
     T("channel", "Канал Twitch", "например, rueumur", true),
     S("anim", "Анимация", emoteAnims),

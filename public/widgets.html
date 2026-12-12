@@ -2302,11 +2302,13 @@ html:root:root:root body .wd-btn{display:inline-flex;align-items:center;justify-
 html:root:root:root body .wd-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--hard)!important}
 html:root:root:root body .wd-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)!important}
 html:root:root:root body .wd-btn.secondary{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
-html:root:root:root body body.fx-tab-active #ny-snow{display:none!important}
-/* Не даём праздничному снегу сайта перекрывать рабочее поле предпросмотра виджетов. */
+/* При открытом предпросмотре скрываем только падающий снег сайта.
+   Снеговики и нижний сугроб остаются на месте. */
+html:root:root:root body.fx-tab-active #ny-snow,
+html:root:root:root body.fx-tab-active #winter-snow-layer,
+html:root:root:root body.fx-tab-active #winter-snow-layer .winter-flake,
 body.fx-tab-active #winter-snow-layer,
-body.fx-tab-active .winter-mascot,
-body.fx-tab-active #winter-snowdrift{display:none!important}
+body.fx-tab-active #winter-snow-layer .winter-flake{display:none!important;visibility:hidden!important;animation:none!important}
 
 @media(max-width:900px){
  html:root:root:root body .wd-panel{padding:18px 16px 22px}

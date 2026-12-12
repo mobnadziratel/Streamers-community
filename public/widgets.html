@@ -2137,7 +2137,9 @@ html[data-theme="light"] footer b{color:#258eae!important}
 
 
 /* === Festive winter atmosphere: snowfall, snowdrifts and snowmen === */
-#winter-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9998;contain:strict}
+/* Снег проходит по всем вкладкам виджетов, но остаётся позади панели настроек и содержимого. */
+#winter-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1!important;contain:strict}
+.wd-panel{position:relative;z-index:2}
 .winter-flake{position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:rgba(238,250,255,var(--o));box-shadow:0 0 7px rgba(196,235,255,.5);animation:winter-fall var(--d) linear var(--delay) infinite;will-change:transform}
 @keyframes winter-fall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--drift),50vh,0)}100%{transform:translate3d(calc(var(--drift)*-.55),110vh,0)}}
 .winter-mascot{position:fixed;z-index:9997;bottom:8px;font-size:clamp(38px,5vw,66px);line-height:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.22));pointer-events:none;user-select:none;animation:winter-bob 4s ease-in-out infinite}
@@ -2302,13 +2304,9 @@ html:root:root:root body .wd-btn{display:inline-flex;align-items:center;justify-
 html:root:root:root body .wd-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--hard)!important}
 html:root:root:root body .wd-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)!important}
 html:root:root:root body .wd-btn.secondary{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
-/* При открытом предпросмотре скрываем только падающий снег сайта.
-   Снеговики и нижний сугроб остаются на месте. */
-html:root:root:root body.fx-tab-active #ny-snow,
-html:root:root:root body.fx-tab-active #winter-snow-layer,
-html:root:root:root body.fx-tab-active #winter-snow-layer .winter-flake,
-body.fx-tab-active #winter-snow-layer,
-body.fx-tab-active #winter-snow-layer .winter-flake{display:none!important;visibility:hidden!important;animation:none!important}
+/* Снег сайта не отключается при переключении вкладок виджетов:
+   слой остаётся видимым на фоне, а настройки расположены выше него. */
+html:root:root:root body.fx-tab-active #ny-snow{display:none!important;visibility:hidden!important;animation:none!important}
 
 @media(max-width:900px){
  html:root:root:root body .wd-panel{padding:18px 16px 22px}

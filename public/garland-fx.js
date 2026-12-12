@@ -154,8 +154,10 @@
       var r = o.size * scale, m = metrics(o.shape, r), rowGap = m.len + 10 * scale, sp = o.spacing * scale * spacingBoost;
       var horizontal = side === "top" || side === "bottom", full = horizontal ? W : H;
       // В рамке боковые стороны начинаются ниже верхней гирлянды и заканчиваются выше нижней — иначе лампочки сваливаются в углах
-      var a0s = (!horizontal && frame) ? insets.top : 0;
-      var a1s = (!horizontal && frame) ? full - insets.bottom : (!horizontal ? full - m.len * 0.9 : full);   // лампочки свисают вниз — на одиночной боковой стороне оставляем место внизу
+      // В режиме рамки все четыре стороны сходятся в одних и тех же угловых точках.
+      // Для верхней/нижней стороны оставляем боковые отступы, для вертикальных — общий верхний и нижний уровень.
+      var a0s = frame ? (horizontal ? 6 + row * rowGap : insets.top) : 0;
+      var a1s = frame ? (horizontal ? full - 6 - row * rowGap : full - insets.bottom) : (!horizontal ? full - m.len * 0.9 : full);
       var span = Math.max(1, a1s - a0s);
       // В рамке длина дуги одинакова на всех сторонах: на коротких сторонах дуг меньше
       var n = (!horizontal && frame) ? Math.max(1, Math.round(o.swags * span / W)) : o.swags;
@@ -207,8 +209,13 @@
         // отступы боковых сторон рамки: ниже верхней гирлянды и выше нижней (нижняя приподнята на провисание и длину лампочки)
         var rr = o.size * scale, mm = metrics(o.shape, rr), gap = mm.len + 10 * scale;
         var sagH = Math.min((o.sag / 100) * H * 0.16, (W / o.swags) * 0.3);
-        var insets = { top: Math.min(H * 0.3, 6 + o.rows * gap), bottom: Math.min(H * 0.38, 6 + (o.rows - 1) * gap + sagH + mm.len + 0.6 * gap) };
         for (var row = 0; row < o.rows; row++) {
+          // Вертикальные стороны начинаются и заканчиваются точно на уровне проводов
+          // верхней и нижней сторон того же ряда — рамка не расползается в углах.
+          var insets = {
+            top: 6 + row * gap,
+            bottom: 6 + row * gap + sagH + mm.len
+          };
           for (var si = 0; si < sides.length; si++) {
             var batch = [], side = sides[si];
             buildSide(side, row, batch, wires, frame, insets);

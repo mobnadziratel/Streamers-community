@@ -2374,7 +2374,6 @@ body.fx-tab-active #winter-snow-layer .winter-flake{display:none!important;visib
 <div class="wd-head"><h2>ГОРОД <span class="wd-ico" aria-hidden="true">⌂</span></h2><p class="wd-lead">Прозрачный виджет для OBS: игровые человечки ходят по экрану, а над ними отображаются ники участников Twitch-чата.</p></div>
 <div class="wd-body">
 <section class="wd-card wd-settings"><h3>Настройки</h3><div class="city-settings wd-controls">
-  <div class="chat-field"><label for="cityChannel">Канал Twitch</label><input id="cityChannel" type="text" maxlength="25" placeholder="например, rueumur" autocomplete="off" spellcheck="false"></div>
   <div class="chat-field"><label for="cityIdle">Убирать после бездействия</label><select id="cityIdle"><option value="1">1 минута</option><option value="2">2 минуты</option><option value="5" selected>5 минут</option><option value="10">10 минут</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="60">1 час</option></select></div>
   <div class="chat-field"><label for="cityGame">Стиль персонажей</label><select id="cityGame"><option value="mixed" selected>Все вместе</option><option value="minecraft">Пиксели</option><option value="terraria">Пиксели с предметами</option><option value="rpg">Маги</option><option value="scifi">Роботы</option><option value="ninja">Ниндзя</option><option value="knight">Рыцари</option><option value="astronaut">Космонавты</option><option value="cat">Коты</option><option value="ghost">Привидения</option></select></div>
   <div class="chat-field"><label for="cityBubbleMode">Что показывать над персонажем</label><select id="cityBubbleMode"><option value="both" selected>Текст и смайлики</option><option value="text">Только текст</option><option value="emotes">Только смайлики</option><option value="none">Ничего (только ник)</option></select></div>
@@ -2387,7 +2386,7 @@ body.fx-tab-active #winter-snow-layer .winter-flake{display:none!important;visib
 <div class="city-preview-wrap"><div class="city-preview-label">ПРЕДПРОСМОТР · ФОН ПРОЗРАЧНЫЙ</div><iframe id="cityPreviewFrame" title="Предпросмотр ходящих персонажей из чата" loading="eager"></iframe></div></section>
 </div>
 <section class="wd-card wd-link"><h3>Ссылка для OBS</h3>
-<div class="wd-link-grid"><div class="chat-field wd-grow"><label for="cityObsLink">Ссылка для OBS</label><input id="cityObsLink" type="url" readonly placeholder=""></div><button id="cityCopyLink" class="wd-btn" type="button">Скопировать ссылку</button></div>
+<div class="wd-link-grid"><div class="chat-field"><label for="cityChannel">Канал Twitch</label><input id="cityChannel" type="text" maxlength="25" placeholder="например, rueumur" autocomplete="off" spellcheck="false"></div><div class="chat-field wd-grow"><label for="cityObsLink">Ссылка для OBS</label><input id="cityObsLink" type="url" readonly placeholder=""></div><button id="cityCopyLink" class="wd-btn" type="button">Скопировать ссылку</button></div>
 <p id="cityWidgetStatus" class="wd-hint" aria-live="polite">Персонаж появляется, когда пользователь пишет в чат. Если он не пишет выбранное время, он исчезает.</p></section>
 </section>
 <section id="snowWidgetPanel" class="city-widget-panel wd-panel" role="tabpanel" aria-labelledby="snowWidgetTab" hidden>

@@ -63,7 +63,7 @@
   var DEMO_EMOJI = ["😀", "🔥", "❤️", "🎉", "👏", "😂", "✨", "🎄", "⭐", "🥳"];
 
   function create(container, options) {
-    var o = normalize(options), active = new Set(), alive = true, demoTimer = 0, imgs = new Map();
+    var o = normalize(options), active = new Set(), alive = true, demoTimer = 0, imgs = new Map(), clearGeneration = 0;
     container.style.overflow = "hidden";
     if (!/relative|absolute|fixed/.test(getComputedStyle(container).position)) container.style.position = "relative";
 
@@ -212,8 +212,9 @@
         if (o.unique && seen[key]) continue;
         seen[key] = 1; list.push(items[i]);
       }
+      var generation = clearGeneration;
       Promise.all(list.map(prep)).then(function (ready) {
-        if (!alive) return;
+        if (!alive || generation !== clearGeneration) return;
         ready = ready.filter(Boolean); if (!ready.length) return;
         var d = dims(), kind = o.anim === "mix" ? BASE[Math.floor(Math.random() * BASE.length)] : o.anim, group = {};
         if (kind === "spotlight") {   // не больше трёх «прожекторов» одновременно, каждый в своём ряду
@@ -257,7 +258,7 @@
       spawn: spawn,
       demo: demo,
       sample: sample,
-      clear: function () { active.forEach(function (e) { if (e.__a) e.__a.cancel(); }); active.clear(); spotlights.length = 0; },
+      clear: function () { clearGeneration++; active.forEach(function (e) { if (e.__a) e.__a.cancel(); e.remove(); }); active.clear(); spotlights.length = 0; },
       count: function () { return active.size; },
       destroy: function () { alive = false; clearTimeout(demoTimer); active.forEach(function (e) { if (e.__a) e.__a.cancel(); e.remove(); }); active.clear(); }
     };

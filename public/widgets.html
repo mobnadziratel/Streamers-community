@@ -2303,6 +2303,10 @@ html:root:root:root body .wd-btn:hover{transform:translate(-2px,-2px);box-shadow
 html:root:root:root body .wd-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)!important}
 html:root:root:root body .wd-btn.secondary{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
 html:root:root:root body body.fx-tab-active #ny-snow{display:none!important}
+/* Не даём праздничному снегу сайта перекрывать рабочее поле предпросмотра виджетов. */
+body.fx-tab-active #winter-snow-layer,
+body.fx-tab-active .winter-mascot,
+body.fx-tab-active #winter-snowdrift{display:none!important}
 
 @media(max-width:900px){
  html:root:root:root body .wd-panel{padding:18px 16px 22px}

@@ -74,7 +74,7 @@
     }
     function emit() {
       state = FX.normalize(state);
-      if (fx) { fx.update(state); updateHint(); }
+      if (fx) { if (FX === EmoteFX && fx.clear) fx.clear(); fx.update(state); updateHint(); }
       var q = FX.toParams(state).toString();
       link.value = location.origin + cfg.page + (q ? "?" + q : "");
       save(cfg.store, state);

@@ -69,7 +69,7 @@ h1 span{color:var(--accent)}
 .name{font-size:17px;font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere}
 .handle{font-size:13px;color:var(--muted);margin-top:5px}
 .card-description{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
-.contact-line{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:7px;color:var(--accent);font-size:11px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}.profile-contacts{margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--accent);font-size:13px;font-weight:750;line-height:1.55;overflow-wrap:anywhere}
+
 html[data-theme="light"] .card-description{color:#656978}
 .status-line{display:flex;align-items:center;min-width:0;padding-left:8px;margin-top:9px}
 .moderates{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:12px;color:var(--muted)}
@@ -3798,21 +3798,12 @@ function render(filter="") {
     // Put each profile's social destinations directly on its directory card.
     const person = streamers.find(item => item.name === name);
     if (!moderator && person && person.description) {
-      const parts = splitStreamerDescription(person.description);
       const info = card.querySelector('.info');
       const statusLine = info.querySelector('.status-line');
-      if (parts.description) {
-        const blurb = document.createElement('div');
-        blurb.className = 'card-description';
-        blurb.textContent = parts.description;
-        info.insertBefore(blurb, statusLine || null);
-      }
-      if (parts.contacts.length) {
-        const contacts = document.createElement('div');
-        contacts.className = 'contact-line';
-        contacts.textContent = 'Контакты: ' + parts.contacts.join(' · ');
-        info.insertBefore(contacts, statusLine || null);
-      }
+      const blurb = document.createElement('div');
+      blurb.className = 'card-description';
+      blurb.textContent = person.description || '';
+      if (blurb.textContent) info.insertBefore(blurb, statusLine || null);
     }
     const cardLinks = !moderator && person ? [...(person.links || [])].sort((a, b) => ((String(a.label || '').trim().toLowerCase() === 'twitch') ? -1 : (String(b.label || '').trim().toLowerCase() === 'twitch') ? 1 : String(a.label || '').localeCompare(String(b.label || ''), 'ru', { sensitivity: 'base' }))) : [];
     if (!moderator && person) {
@@ -4485,30 +4476,7 @@ async function loadProfileFollowerCount(login, requestSequence) {
 }
 
 function splitStreamerDescription(value) {
-  let description = String(value || "");
-  const contacts = [];
-  const emails = description.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
-  emails.forEach(email => contacts.push("Почта: " + email));
-  description = description.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ");
-
-  const telegramUrls = description.match(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/[A-Z0-9_+?=&%-]+/gi) || [];
-  telegramUrls.forEach(url => contacts.push("Telegram: " + url.replace(/^https?:\/\//i, "")));
-  description = description.replace(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/[A-Z0-9_+?=&%-]+/gi, " ");
-
-  const handlePatterns = [
-    /(?:telegram|телеграм|тг|tg|сотрудничество|по вопросам рекламы|для связи|связь|предложения)[^@\n]{0,55}@([a-z0-9_]{3,})/gi,
-    /(?:telegram|телеграм|тг|tg)\s*[:—-]\s*@([a-z0-9_]{3,})/gi
-  ];
-  handlePatterns.forEach(pattern => {
-    description = description.replace(pattern, (_, handle) => {
-      const contact = "Telegram: @" + handle;
-      if (!contacts.some(item => item.toLowerCase() === contact.toLowerCase())) contacts.push(contact);
-      return " ";
-    });
-  });
-  description = description.replace(/\s{2,}/g, " ").replace(/\s+([.,;:!?])/g, "$1")
-    .replace(/^[\s.,;:—-]+|[\s.,;:—-]+$/g, "").trim();
-  return {description, contacts};
+  return {description: String(value || "").trim(), contacts: []};
 }
 
 function openStreamerProfile(login, updateHistory = false) {
@@ -4530,12 +4498,10 @@ function openStreamerProfile(login, updateHistory = false) {
   document.getElementById("profileHandle").textContent = `@${person.name}`;
   const followerRequestSequence = ++profileRequestSequence;
   const description = document.getElementById("profileDescription");
-  const descriptionParts = splitStreamerDescription(person.description || "");
-  description.textContent = descriptionParts.description;
-  description.hidden = !descriptionParts.description;
+  description.textContent = person.description || "";
+  description.hidden = !description.textContent;
   const profileContacts = document.getElementById("profileContacts");
-  profileContacts.textContent = descriptionParts.contacts.length ? "Контакты: " + descriptionParts.contacts.join(" · ") : "";
-  profileContacts.hidden = !descriptionParts.contacts.length;
+  if (profileContacts) { profileContacts.textContent = ""; profileContacts.hidden = true; }
 
   const socialList = document.getElementById("profileSocialLinks");
   socialList.replaceChildren();

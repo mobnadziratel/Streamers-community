@@ -7,8 +7,8 @@
 (function () {
   "use strict";
 
-  var ANIMS = ["float", "rain", "burst", "bounce", "wave", "pop", "spiral", "rocket", "spotlight", "mix"];
-  var BASE = ANIMS.slice(0, 9);
+  var ANIMS = ["float", "rain", "burst", "bounce", "rebound", "wave", "pop", "spiral", "rocket", "spotlight", "mix"];
+  var BASE = ANIMS.slice(0, 10);
   var DEFAULTS = {
     channel: "", anim: "float", size: 72, sizeVar: 25, speed: 50, max: 80, perMessage: 5,
     unique: true, thirdParty: true, emoji: true, spin: true, glow: true,
@@ -136,6 +136,31 @@
         });
         fr[0].opacity = 0; if (fr[1].opacity === 0) fr[1].opacity = 1;
         run(el, fr, dur(1.15), c.i * 110);
+      },
+      // Отскок: смайл появляется снизу, подпрыгивает несколько раз с уменьшающейся высотой и мягко затухает.
+      rebound: function (el, c) {
+        var s = c.s, W = c.W, H = c.H;
+        var x = rnd(s * 0.15, Math.max(s * 0.2, W - s * 1.15));
+        var floor = H - s * 1.08, start = H + s * 0.35;
+        var height = Math.min(H * 0.58, floor * rnd(0.42, 0.68));
+        var spin = spinOn() ? rnd(-24, 24) : 0;
+        var pts = [
+          [0, start, 0.72, 0.72, 0],
+          [0.10, floor, 1.16, 0.78, 1],
+          [0.25, floor - height, 0.92, 1.08, 1],
+          [0.39, floor, 1.12, 0.84, 1],
+          [0.50, floor - height * 0.48, 0.96, 1.04, 1],
+          [0.61, floor, 1.08, 0.9, 1],
+          [0.69, floor - height * 0.22, 0.98, 1.02, 1],
+          [0.77, floor, 1.04, 0.94, 1],
+          [0.83, floor - height * 0.08, 1, 1, 1],
+          [0.89, floor, 1, 1, 1],
+          [1, floor + s * 0.25, 1, 1, 0]
+        ];
+        var fr = pts.map(function (p) {
+          return F(x, p[1], spin * p[0], p[2], p[3], p[4], p[0]);
+        });
+        run(el, fr, dur(0.9), c.i * 95, "cubic-bezier(.22,.7,.25,1)");
       },
       // Волна: пролетают через экран по синусоиде, сообщение — «змейкой»
       wave: function (el, c) {

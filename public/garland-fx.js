@@ -165,8 +165,11 @@
       var bounds = [a0s];
       for (var k = 1; k <= n; k++) { var pos = a0s + (k - phase) * segNom; if (pos > a0s + 2 && pos < a1s - 2) bounds.push(pos); }
       bounds.push(a1s);
-      var sagFull = (o.sag / 100) * (horizontal ? H * 0.16 : W * 0.09) * (1 - row * 0.12);
-      var sagMax = Math.min(sagFull, segNom * 0.3);                              // дуга не провисает глубже ~30% своей длины
+      // Провисание линейно работает во всём диапазоне 0–100%.
+      // Ограничиваем только геометрически безопасной долей пролёта, а не обрезаем настройку на малых значениях.
+      var sagLimit = Math.min((horizontal ? H : W) * 0.20, segNom * 0.44);
+      var sagFull = (o.sag / 100) * sagLimit * (1 - row * 0.08);
+      var sagMax = sagFull;
       var inward = side === "top" ? [0, 1] : side === "bottom" ? [0, -1] : side === "left" ? [1, 0] : [-1, 0];
       var anchor;   // координата якорей поперёк стороны
       if (side === "top") anchor = 6 + row * rowGap;
@@ -208,7 +211,11 @@
         bulbs = []; wires = []; seq = 0;
         // отступы боковых сторон рамки: ниже верхней гирлянды и выше нижней (нижняя приподнята на провисание и длину лампочки)
         var rr = o.size * scale, mm = metrics(o.shape, rr), gap = mm.len + 10 * scale;
-        var sagH = Math.min((o.sag / 100) * H * 0.16, (W / o.swags) * 0.3);
+        // Тот же расчёт, что и у верхней/нижней стороны: нижние углы
+        // вертикальных участков точно совпадают с концами нижней дуги.
+        var frameSpan = Math.max(1, W - 12 - 2 * row * gap);
+        var frameSeg = frameSpan / Math.max(1, o.swags);
+        var sagH = (o.sag / 100) * Math.min(H * 0.20, frameSeg * 0.44) * (1 - row * 0.08);
         for (var row = 0; row < o.rows; row++) {
           // Вертикальные стороны начинаются и заканчиваются точно на уровне проводов
           // верхней и нижней сторон того же ряда — рамка не расползается в углах.

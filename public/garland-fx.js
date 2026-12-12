@@ -209,16 +209,15 @@
       spacingBoost = 1; capped = false;
       for (var pass = 0; pass < 4; pass++) {
         bulbs = []; wires = []; seq = 0;
-        // отступы боковых сторон рамки: ниже верхней гирлянды и выше нижней (нижняя приподнята на провисание и длину лампочки)
+        // Геометрия каждого ряда считается отдельно: не использовать row до начала цикла.
+        // Иначе frameSpan/sagH становятся NaN и обе вертикальные стороны исчезают.
         var rr = o.size * scale, mm = metrics(o.shape, rr), gap = mm.len + 10 * scale;
-        // Тот же расчёт, что и у верхней/нижней стороны: нижние углы
-        // вертикальных участков точно совпадают с концами нижней дуги.
-        var frameSpan = Math.max(1, W - 12 - 2 * row * gap);
-        var frameSeg = frameSpan / Math.max(1, o.swags);
-        var sagH = (o.sag / 100) * Math.min(H * 0.20, frameSeg * 0.44) * (1 - row * 0.08);
         for (var row = 0; row < o.rows; row++) {
-          // Вертикальные стороны начинаются и заканчиваются точно на уровне проводов
-          // верхней и нижней сторон того же ряда — рамка не расползается в углах.
+          // Провисание нижней стороны и её конечная высота совпадают с геометрией buildSide().
+          var frameSpan = Math.max(1, W - 12 - 2 * row * gap);
+          var frameSeg = frameSpan / Math.max(1, o.swags);
+          var sagH = (o.sag / 100) * Math.min(H * 0.20, frameSeg * 0.44) * (1 - row * 0.08);
+          // Вертикальные стороны точно соединяются с верхней и нижней сторонами.
           var insets = {
             top: 6 + row * gap,
             bottom: 6 + row * gap + sagH + mm.len

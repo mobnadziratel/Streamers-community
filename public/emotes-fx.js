@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  var ANIMS = ["float", "rain", "burst", "bounce", "rebound", "wave", "pop", "spiral", "rocket", "spotlight", "mix"];
+  var ANIMS = ["float", "rain", "burst", "bounce", "rebound", "wallbounce", "wave", "pop", "spiral", "rocket", "spotlight", "mix"];
   var BASE = ANIMS.slice(0, 10);
   var DEFAULTS = {
     channel: "", anim: "float", size: 72, sizeVar: 25, speed: 50, max: 80, perMessage: 5,
@@ -160,7 +160,25 @@
         var fr = pts.map(function (p) {
           return F(x, p[1], spin * p[0], p[2], p[3], p[4], p[0]);
         });
-        run(el, fr, dur(0.9), c.i * 95, "cubic-bezier(.22,.7,.25,1)");
+        run(el, fr, dur(1.45), c.i * 95, "cubic-bezier(.22,.7,.25,1)");
+      },
+      // От стенок: появляется в случайной точке и спокойно отражается от границ.
+      wallbounce: function (el, c) {
+        var s = c.s, W = Math.max(1, c.W - s), H = Math.max(1, c.H - s);
+        var x = rnd(0, W), y = rnd(0, H);
+        var angle = rnd(0, Math.PI * 2), pace = 105 * (0.7 + o.speed / 100 * 0.6);
+        var vx = Math.cos(angle) * pace, vy = Math.sin(angle) * pace;
+        var duration = dur(1.55), N = 64, dt = duration / N, fr = [];
+        for (var k = 0; k <= N; k++) {
+          var u = k / N, op = fade(u, 0.045, 0.91);
+          fr.push(F(x, y, spinOn() ? Math.sin(u * 18) * 7 : 0, 1, 1, op, u));
+          x += vx * dt / 1000; y += vy * dt / 1000;
+          if (x < 0) { x = 0; vx = Math.abs(vx); }
+          else if (x > W) { x = W; vx = -Math.abs(vx); }
+          if (y < 0) { y = 0; vy = Math.abs(vy); }
+          else if (y > H) { y = H; vy = -Math.abs(vy); }
+        }
+        run(el, fr, duration, c.i * 90, "linear");
       },
       // Волна: пролетают через экран по синусоиде, сообщение — «змейкой»
       wave: function (el, c) {

@@ -139,6 +139,7 @@ body.hide-qr #banner{grid-template-columns:minmax(90px,150px) var(--avatar-size,
 
 /* Текст вместо картинки «Низина Твича» */
 #nizina-wordmark{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;width:auto!important;max-width:none!important;height:auto!important;filter:none!important;object-fit:initial}
+#avatar.partner-logo{object-fit:cover!important;object-position:left center;border-radius:13px!important;border:0!important;box-shadow:0 0 0 2px rgba(255,255,255,.2),0 5px 16px rgba(0,0,0,.25)!important}
 </style></head><body>
 <a id="banner" href="https://www.twitch.tv/brill1antt" target="_blank" rel="noopener noreferrer" aria-label="Открыть канал Twitch">
 <span id="nizina-wordmark" aria-label="Низина Твича"><span>Низина</span><span>Твича</span></span>
@@ -166,8 +167,8 @@ function drawRoundedQR(target, value) {
  const items=[
   {name:"brill1antt",description:"Стример сообщества",url:"https://www.twitch.tv/brill1antt",login:"brill1antt"},
   {name:"mob_nadziratel",description:"Стример сообщества",url:"https://www.twitch.tv/mob_nadziratel",login:"mob_nadziratel"},
-  {name:"NTWICH",description:"Telegram-канал",url:"https://t.me/ntwich",login:null},
-  {name:"Small Streamers",description:"Сайт сообщества стримеров",url:"https://small-streamers.a.2na.am",login:null}
+  {name:"NTWICH",description:"Telegram-канал",url:"https://t.me/ntwich",login:null,image:"/assets/ntwitch-small-streamers.webp",logoSide:"left"},
+  {name:"Small Streamers",description:"Сайт сообщества стримеров",url:"https://small-streamers.a.2na.am",login:null,image:"/assets/ntwitch-small-streamers.webp",logoSide:"right"}
  ];
  const size=Math.max(48,Math.min(256,Number(params.get("size"))||96));
  const avatarSize=Math.max(40,Math.min(180,Number(params.get("avatar"))||76));
@@ -189,9 +190,9 @@ function drawRoundedQR(target, value) {
   const current=++sequence;index=((next%items.length)+items.length)%items.length;const item=items[index];
   banner.style.opacity="0";await new Promise(resolve=>setTimeout(resolve,160));if(current!==sequence)return;
   banner.href=item.url;banner.setAttribute("aria-label","Открыть Twitch-канал "+item.name);
-  nickname.textContent=item.name;document.getElementById("description").textContent=item.description||"Стример сообщества";avatar.alt="Логотип "+item.name;avatar.src=placeholder(item.name);
+  nickname.textContent=item.name;document.getElementById("description").textContent=item.description||"Стример сообщества";avatar.alt="Логотип "+item.name;avatar.classList.toggle("partner-logo",!!item.image);avatar.style.objectPosition=item.logoSide==="right"?"right center":"left center";avatar.src=item.image||placeholder(item.name);
   if(!document.body.classList.contains("hide-qr")){qr.setAttribute("aria-label","QR-код канала "+item.name);drawRoundedQR(qr,item.url)}
-  const avatarUrl=await loadAvatar(item.login);if(current!==sequence)return;if(avatarUrl)avatar.src=avatarUrl;banner.style.opacity="1";
+  const avatarUrl=item.image?null:await loadAvatar(item.login);if(current!==sequence)return;if(avatarUrl)avatar.src=avatarUrl;banner.style.opacity="1";
  }
  show(0);const seconds=Math.max(3,Math.min(120,Number(params.get("interval"))||7));
  timer=setInterval(()=>show(index+1),seconds*1000);

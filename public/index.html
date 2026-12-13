@@ -2883,8 +2883,7 @@ LEGENDS</div>
       <div class="profile-socials">
         <h2>Официальные ссылки</h2>
         <p class="profile-description" id="profileDescription" hidden></p>
-        <div class="profile-contacts" id="profileContacts" hidden></div>
-        <div class="profile-social-list" id="profileSocialLinks"></div>
+                <div class="profile-social-list" id="profileSocialLinks"></div>
       </div>
     </div>
   </div>
@@ -4500,8 +4499,6 @@ function openStreamerProfile(login, updateHistory = false) {
   const description = document.getElementById("profileDescription");
   description.textContent = person.description || "";
   description.hidden = !description.textContent;
-  const profileContacts = document.getElementById("profileContacts");
-  if (profileContacts) { profileContacts.textContent = ""; profileContacts.hidden = true; }
 
   const socialList = document.getElementById("profileSocialLinks");
   socialList.replaceChildren();

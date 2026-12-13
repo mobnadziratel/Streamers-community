@@ -2967,7 +2967,7 @@ const streamers = [
     {label:"TikTok", url:"https://www.tiktok.com/@uman_kind"}
    ]},
   {name:"d1unizi", url:"https://www.twitch.tv/d1unizi", group:"main",
-   description:"Стример от и для народа — Диунизи.",
+   description:"Стример от и для народа — Диунизи. Почта: mediadiuakk@gmail.com",
    links:[
     {label:"DonationAlerts", url:"https://www.donationalerts.com/r/d1unizi"},
     {label:"MemeAlerts", url:"https://memealerts.com/diunizi"},
@@ -4455,9 +4455,7 @@ async function loadProfileFollowerCount(login, requestSequence) {
 function splitStreamerDescription(value) {
   let description = String(value || "");
   const contacts = [];
-  const emails = description.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi) || [];
-  emails.forEach(email => contacts.push("Почта: " + email));
-  description = description.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ");
+  // Email addresses are part of the author's description and must remain visible.
 
   const telegramUrls = description.match(/(?:https?:\/\/)?(?:t\.me|telegram\.me)\/[A-Z0-9_+?=&%-]+/gi) || [];
   telegramUrls.forEach(url => contacts.push("Telegram: " + url.replace(/^https?:\/\//i, "")));
@@ -4474,7 +4472,7 @@ function splitStreamerDescription(value) {
       return " ";
     });
   });
-  description = description.replace(/\b(?:почта|email|e-mail)\s*[:—-]?\s*$/i, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;:!?])/g, "$1")
+  description = description.replace(/\s{2,}/g, " ").replace(/\s+([.,;:!?])/g, "$1")
     .replace(/^[\s.,;:—-]+|[\s.,;:—-]+$/g, "").trim();
   return {description, contacts};
 }

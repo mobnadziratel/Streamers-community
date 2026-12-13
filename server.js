@@ -238,6 +238,42 @@ async function fetchStreams() {
     }
   });
 
+  // Focused verification for d1unizi: resolve Twitch's canonical user ID and
+  // query by ID so a renamed/case-normalized login cannot leave the card stale.
+  try {
+    const userParams = new URLSearchParams({ login: "d1unizi" });
+    const userResponse = await fetch(`https://api.twitch.tv/helix/users?${userParams}`, {
+      headers: { "Client-Id": CLIENT_ID, "Authorization": `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!userResponse.ok) throw new Error(`users lookup HTTP ${userResponse.status}`);
+    const userData = await userResponse.json();
+    const twitchUser = (userData.data || [])[0];
+    if (twitchUser) {
+      const canonicalLogin = String(twitchUser.login || "d1unizi").toLowerCase();
+      const byIdParams = new URLSearchParams({ user_id: String(twitchUser.id) });
+      const streamResponse = await fetch(`https://api.twitch.tv/helix/streams?${byIdParams}`, {
+        headers: { "Client-Id": CLIENT_ID, "Authorization": `Bearer ${accessToken}` },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!streamResponse.ok) throw new Error(`streams lookup HTTP ${streamResponse.status}`);
+      const streamData = await streamResponse.json();
+      const stream = (streamData.data || []).find(item => String(item.user_id || "") === String(twitchUser.id));
+      result.d1unizi = stream ? {
+        isLive: true,
+        viewerCount: Number(stream.viewer_count || 0),
+        title: String(stream.title || ""),
+        startedAt: String(stream.started_at || ""),
+        userLogin: canonicalLogin
+      } : { isLive: false, viewerCount: null, title: null, userLogin: canonicalLogin };
+    } else {
+      console.warn("Twitch user lookup did not resolve d1unizi.");
+    }
+  } catch (error) {
+    // Preserve the batch result if the focused check is temporarily unavailable.
+    console.warn(`Focused d1unizi status lookup failed: ${error.message}`);
+  }
+
   // Focused fallback for Z3KAT. Resolve the canonical Twitch user first, then
   // verify the stream by both login and stable user ID. A missing stream entry
   // in Helix means offline; a failed lookup is logged and never treated as proof.

@@ -673,6 +673,7 @@ html[data-theme="light"] .qr-label{
 .ad-qr-wrap{box-sizing:border-box!important;padding:5px!important;border-radius:10px!important;background:#fff!important;overflow:hidden!important}
 .ad-qr{width:100%;height:100%;border-radius:0!important;overflow:hidden!important}.ad-qr svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
 @media(max-width:700px){.ad-description{font-size:13px!important}a.inline{display:inline-block;padding:10px 2px}}
+.ad-avatar.partner-logo{object-fit:cover!important;object-position:left center;border-radius:14px!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:0 0 0 2px rgba(255,255,255,.18),0 6px 18px rgba(0,0,0,.24)!important}
 </style>
 <script>try{if(localStorage.getItem('ssc-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <style id="ny-critical">html{background:#091426;color-scheme:dark}html[data-theme="light"]{background:#eaf4fb;color-scheme:light}
@@ -818,12 +819,14 @@ const ads = [
   {
     name: "NTWICH",
     description: "Telegram-канал",
-    url: "https://t.me/ntwich"
+    url: "https://t.me/ntwich",
+    image: "/assets/ntwitch-small-streamers.webp", logoSide: "left"
   },
   {
     name: "Small Streamers",
     description: "Сайт сообщества стримеров",
-    url: "https://small-streamers.a.2na.am"
+    url: "https://small-streamers.a.2na.am",
+    image: "/assets/ntwitch-small-streamers.webp", logoSide: "right"
   }
 ];
 
@@ -874,10 +877,12 @@ async function show(i) {
 
   const avatar = $("avatar");
   if (avatar) {
-    avatar.alt = "Аватар " + a.name;
-    avatar.src = placeholderSvg(a.name);
+    avatar.alt = "Логотип " + a.name;
+    avatar.classList.toggle("partner-logo", !!a.image);
+    avatar.style.objectPosition = a.logoSide === "right" ? "right center" : "left center";
+    avatar.src = a.image || placeholderSvg(a.name);
     try {
-      const avatarUrl = await resolveAvatar(a);
+      const avatarUrl = a.image || await resolveAvatar(a);
       if (sequence !== showSequence) return;
       avatar.src = avatarUrl;
     } catch (_) {

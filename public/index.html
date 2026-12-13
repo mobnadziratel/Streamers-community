@@ -4131,7 +4131,7 @@ async function refreshLiveStatuses() {
   lastStatusAttemptAt = Date.now();
   statusRequestInFlight = (async () => {
     try {
-      const response = await fetch("/api/streams", { cache: "no-store" });
+      const response = await fetch("/api/streams", { cache: "no-store", signal: AbortSignal.timeout(18_000) });
       if (!response.ok) throw new Error(`Status endpoint unavailable (${response.status})`);
       const payload = await response.json();
       if (!payload || !payload.streams || typeof payload.streams !== "object") {
@@ -4151,12 +4151,14 @@ async function refreshLiveStatuses() {
       // confirmed live/offline state. Only show unavailable before the first
       // successful status response; keep known statuses during transient outages.
       if (!Object.keys(latestStreamData).length) {
-        document.querySelectorAll("#streamersPanel .live-status").forEach(el => {
+        // Never leave cards stuck on «Проверяем эфир…»: a network/server timeout
+        // must resolve to an explicit unavailable state until the next retry.
+        document.querySelectorAll("#streamersPanel .live-status.is-loading").forEach(el => {
           el.classList.remove("is-loading", "is-live");
           el.textContent = "СТАТУС НЕДОСТУПЕН";
         });
         document.querySelectorAll("#streamersPanel .stream-meta").forEach(el => {
-          el.textContent = "Не удалось проверить эфир. Последний статус пока неизвестен.";
+          if (!el.textContent.trim()) el.textContent = "Не удалось проверить эфир. Повторная проверка будет автоматически.";
         });
       }
       console.warn("Live status refresh failed; keeping last confirmed statuses:", error);
@@ -4180,7 +4182,7 @@ async function refreshLiveStatuses() {
     if (label) label.textContent = "Проверяем эфиры…";
     // Keep the previous message in place while checking so the button does not jump back.
     try {
-      const response = await fetch("/api/streams", { cache: "no-store" });
+      const response = await fetch("/api/streams", { cache: "no-store", signal: AbortSignal.timeout(18_000) });
       if (!response.ok) throw new Error(`Status endpoint unavailable (${response.status})`);
       const payload = await response.json();
       if (!payload || !payload.streams || typeof payload.streams !== "object") {

@@ -675,7 +675,46 @@ html[data-theme="light"] .qr-label{
 @media(max-width:700px){.ad-description{font-size:13px!important}a.inline{display:inline-block;padding:10px 2px}}
 </style>
 <script>try{if(localStorage.getItem('ssc-theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
-<style id="ny-critical">html{background:#091426;color-scheme:dark}html[data-theme="light"]{background:#eaf4fb;color-scheme:light}</style>
+<style id="ny-critical">html{background:#091426;color-scheme:dark}html[data-theme="light"]{background:#eaf4fb;color-scheme:light}
+/* Stable ad preview layout: keep the QR in its own fixed column after the copy.
+   All breakpoints retain four grid tracks so it can never fall onto an implicit row. */
+.ad-clean-layout{
+  display:grid!important;
+  grid-template-columns:minmax(112px,170px) 76px minmax(180px,360px) 104px!important;
+  column-gap:16px!important;
+  align-items:center!important;
+  justify-content:start!important;
+  width:max-content!important;
+  max-width:100%!important;
+}
+.ad-copy{grid-column:3!important;min-width:0!important;width:100%!important}
+.ad-qr-wrap{
+  grid-column:4!important;
+  grid-row:1!important;
+  justify-self:start!important;
+  align-self:center!important;
+  flex:none!important;
+  width:104px!important;height:104px!important;
+  margin:0!important;
+}
+@media(max-width:600px){
+  .ad-clean-layout{
+    width:100%!important;
+    grid-template-columns:minmax(74px,100px) 54px minmax(0,1fr) 66px!important;
+    column-gap:7px!important;
+  }
+  .ad-copy{grid-column:3!important}
+  .ad-qr-wrap{grid-column:4!important;grid-row:1!important;width:66px!important;height:66px!important}
+}
+@media(max-width:390px){
+  .ad-clean-layout{
+    grid-template-columns:64px 44px minmax(0,1fr) 54px!important;
+    column-gap:5px!important;
+  }
+  .ad-copy{grid-column:3!important}
+  .ad-qr-wrap{grid-column:4!important;grid-row:1!important;width:54px!important;height:54px!important}
+}
+</style>
 <link rel="stylesheet" href="/newyear.css?v=3">
 <link rel="stylesheet" href="/site-ux.css?v=4">
 <script src="/newyear.js?v=2" defer></script>

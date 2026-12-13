@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#091426">
-<meta name="description" content="Small Streamers Community — сообщество Twitch-стримеров: каталог каналов, клипы, стена и предложения участников.">
+<meta name="description" content="Small Streamers Community — сообщество Twitch-стримеров: каталог каналов, клипы и предложения участников.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Small Streamers Community">
 <meta property="og:title" content="Small Streamers Community">
-<meta property="og:description" content="Сообщество Twitch-стримеров: каталог каналов, клипы, стена и предложения участников.">
+<meta property="og:description" content="Сообщество Twitch-стримеров: каталог каналов, клипы и предложения участников.">
 <meta property="og:url" content="https://small-streamers.onrender.com/">
 <meta property="og:image" content="https://small-streamers.onrender.com/og-image.svg">
 <meta property="og:image:width" content="1200">
@@ -2742,7 +2742,6 @@ img,video,iframe{max-width:100%}
     <button class="tab-button active" id="streamersTab" role="tab" aria-selected="true" type="button">СТРИМЕРЫ</button>
     <button class="tab-button" id="moderatorsTab" role="tab" aria-selected="false" type="button">МОДЕРАТОРЫ</button>
     <button class="tab-button" id="clipsTab" role="tab" aria-selected="false" type="button">КЛИПЫ</button>
-    <button class="tab-button" id="wallTab" role="tab" aria-selected="false" aria-controls="wallPanel" type="button">СТЕНА</button>
   </div>
   <section id="streamersPanel" aria-label="Список стримеров">
     <div class="toolbar">
@@ -2798,74 +2797,6 @@ img,video,iframe{max-width:100%}
     <div class="category"><h2 class="category-title">Модераторы сообщества</h2><div class="grid" id="moderatorsGrid"></div></div>
     <div class="category" id="editorsCategory"><h2 class="category-title">Редакторы</h2><div class="grid" id="editorsGrid"></div></div>
     <div class="empty" id="moderatorEmpty">Никого не нашли. Попробуй другой ник.</div>
-  </section>
-  <section id="wallPanel" aria-label="Стена сообщества" hidden>
-    <div class="wall-mural" role="region" aria-label="Стена сообщества">
-      <article class="vysluga-graffiti-photo" aria-label="Граффити с надписью !выслуга">
-        <svg class="vysluga-graffiti-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Фотография граффити: !выслуга">
-          <defs>
-            <linearGradient id="graffiti-purple" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e6d7ff"/><stop offset=".48" stop-color="#a970ff"/><stop offset="1" stop-color="#7b2bce"/></linearGradient>
-            <filter id="graffiti-shadow" x="-15%" y="-20%" width="130%" height="145%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-          </defs>
-          <g filter="url(#graffiti-shadow)" paint-order="stroke fill">
-            <text x="480" y="310" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="148" font-weight="900" letter-spacing="-4" fill="#ffffff" stroke="#211331" stroke-width="26" stroke-linejoin="round">!выслуга</text>
-            <text x="480" y="310" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-size="148" font-weight="900" letter-spacing="-4" fill="#ffffff" stroke="url(#graffiti-purple)" stroke-width="10" stroke-linejoin="round">!выслуга</text>
-          </g>
-        </svg>
-      </article>
-      <div class="wanted-poster" aria-label="Шуточный плакат розыска cherrys_fox">
-        <h2 class="wanted-title">WANTED</h2>
-        <img class="wanted-avatar" id="wantedCherryAvatar" alt="Аватар cherrys_fox" loading="lazy">
-        <p class="wanted-name">cherrys_fox</p>
-        <p class="wanted-reason">Воровала письки.<br>Нужна живой!</p>
-        <a class="wanted-link" href="https://www.twitch.tv/cherrys_fox" target="_blank" rel="noopener noreferrer">Найти на Twitch ↗</a>
-      </div>
-      <div class="wanted-poster wanted-poster-second" aria-label="Шуточный плакат розыска pickachu2281">
-        <h2 class="wanted-title">WANTED</h2>
-        <img class="wanted-avatar" id="wantedPickAvatar" alt="Аватар pickachu2281" loading="lazy">
-        <p class="wanted-name">pickachu2281</p>
-        <p class="wanted-reason">Фембойчик обнаружен! Нужно кастрировать!<br><small class="wanted-credit">MisterMeReal</small></p>
-        <a class="wanted-link" href="https://www.twitch.tv/pickachu2281" target="_blank" rel="noopener noreferrer">Найти на Twitch ↗</a>
-      </div>
-      <article class="bakery-flyer" aria-label="Рекламная листовка — Пекарня: БАТОНЫ БАТОНА">
-        <div class="bakery-logo" aria-label="Изображение пекарни: БАТОНЫ БАТОНА">
-          <img src="https://i.ibb.co/Rk4Zq2Kn/photo-2026-10-25-10-54-20.jpg" alt="photo 2026 10 25 10 54 20" border="0" loading="lazy">
-        </div>
-        <div class="bakery-brand">Пекарня: БАТОНЫ БАТОНА</div>
-        <div class="bakery-rule" aria-hidden="true"></div>
-        <h2 class="bakery-headline">Тепло. Хруст. Батон.</h2>
-        <p class="bakery-copy">Пусть день будет чуть вкуснее — заглядывай за своей порцией хорошего настроения!</p>
-        <span class="bakery-stamp">Выпечено с душой</span>
-        <p class="bakery-assortment">Наш ассортимент: <a href="https://twitch.tv/mrbatosh" target="_blank" rel="noopener noreferrer">смотри здесь</a></p>
-      </article>
-      <img class="wall-uploaded-character" src="data:image/png;base64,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" alt="Зелёный пиксельный персонаж без фона" width="70" height="70" loading="lazy">
-      <div class="wall-tag tag-purple" aria-hidden="true">NIGHT
-SHIFT</div>
-      <div class="wall-tag tag-cyan" aria-hidden="true">STAY
-LOUD</div>
-      <div class="wall-tag tag-orange" aria-hidden="true">NO
-RULES</div>
-      <div class="wall-tag tag-lime" aria-hidden="true">LOCAL
-LEGENDS</div>
-      <div class="wall-square-sign" role="img" aria-label="Надпись 1°6 на чёрном квадрате"><span>1°6</span></div>
-      <article class="pumpkin-warning" aria-label="Предупреждение о неподтверждённом подозрении на скам в отношении канала ticvit">
-        <span class="pumpkin-warning-stem" aria-hidden="true"></span>
-        <div class="pumpkin-warning-content">
-          <span class="pumpkin-warning-kicker">Осторожно</span>
-          <h2>Подозрение на скам</h2>
-          <p>В отношении канала <a href="https://twitch.tv/ticvit" target="_blank" rel="noopener noreferrer">@ticvit</a> выдвинуто обвинение. Проверяйте факты самостоятельно перед донатами и переводами.</p>
-        </div>
-      </article>
-
-      <div class="wall-splatter splatter-a" aria-hidden="true"></div>
-      <div class="wall-splatter splatter-b" aria-hidden="true"></div>
-      <div class="wall-splatter splatter-c" aria-hidden="true"></div>
-      <div class="wall-paint-mark mark-one" aria-hidden="true"></div>
-      <div class="wall-paint-mark mark-two" aria-hidden="true"></div>
-      <div class="wall-footing" aria-hidden="true"></div>
-      <div class="wall-posts-grid wall-posts-on-mural" id="communityWallFeed" aria-label="Публикации сообщества"></div>
-    </div>
-    <p class="wall-contact-note">Хотите что-то добавить на стену или предложить идею? Напишите нашему боту: <a href="https://t.me/Mobyarik_bot" target="_blank" rel="noopener noreferrer">@Mobyarik_bot</a>.</p>
   </section>
 
 
@@ -3846,7 +3777,6 @@ function render(filter="") {
   document.getElementById("streamersPanel").hidden = activeTab !== "streamers";
   document.getElementById("moderatorsPanel").hidden = activeTab !== "moderators";
   document.getElementById("clipsPanel").hidden = activeTab !== "clips";
-  document.getElementById("wallPanel").hidden = activeTab !== "wall";
   if (activeTab === "clips") loadClips();
   updateStreamerCount(visibleCount);
   document.getElementById("empty").style.display = activeTab === "streamers" && visibleCount ? "none" : (activeTab === "streamers" ? "block" : "none");
@@ -4312,7 +4242,6 @@ const tabButtons = {
   streamers: "streamersTab",
   moderators: "moderatorsTab",
   clips: "clipsTab",
-  wall: "wallTab",
 };
 function activateTab(nextTab) {
   activeTab = nextTab;
@@ -4321,7 +4250,6 @@ function activateTab(nextTab) {
     streamers: ["СТРИМЕРЫ", "Выбирай канал, чтобы открыть Twitch и посмотреть трансляцию."],
     moderators: ["МОДЕРАТОРЫ", "Команда, которая помогает сообществу и поддерживает порядок на каналах."],
     clips: ["КЛИПЫ", "Лучшие моменты со стримов — выбирай период, сортировку и смотри подборку."],
-    wall: ["СТЕНА", "Общие мемы, картинки и подписи — всё, что делает наше комьюнити живым."],
   };
   const [heading, description] = sectionCopy[nextTab] || sectionCopy.streamers;
   document.getElementById("streamersPanel").hidden = nextTab !== "streamers";
@@ -4377,7 +4305,6 @@ function activateTab(nextTab) {
     streamers: "streamersPanel",
     moderators: "moderatorsPanel",
     clips: "clipsPanel",
-    wall: "wallPanel",
   }[nextTab]);
   [heroSection, activePanel].filter(Boolean).forEach(node => {
     node.classList.remove("tab-section-arrive");
@@ -4595,7 +4522,7 @@ document.addEventListener("keydown", event => {
 });
 
 // Пасхалка «машинки»: 5 нажатий на логотип запускают парад (логика — в /logo-cars.js).
-// Состав зависит от вкладки: Стримеры → стримеры, Модераторы → модераторы и редакторы, Клипы/Стена → все.
+// Состав зависит от выбранной вкладки: стримеры, модераторы или клипы.
 window.SSC_CARS_SOURCE = function () {
   const mods = [...moderators, ...editors, ...(typeof communityModerators !== "undefined" ? communityModerators : [])];
   let people;
@@ -4716,15 +4643,6 @@ if (initialProfileLogin) openStreamerProfile(initialProfileLogin, false);
       const response=await fetch("/api/community/posts",{cache:"no-store"}),data=await response.json();
       if(!response.ok)throw new Error(data.error||"Не удалось загрузить публикации.");
       const allApproved=data.submissions||[];
-      // Одобренные публикации сразу появляются на стене и остаются там после перезагрузки.
-      const wallPosts=allApproved.filter(item=>item.kind==="wall").sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-      if(wallFeed)wallFeed.replaceChildren(...wallPosts.map(item=>{
-        const card=makeText("article","","wall-post-card");
-        if(item.imageUrl){const img=document.createElement("img");img.src=item.imageUrl;img.alt="Картинка от "+item.nickname;img.loading="lazy";card.append(img);}
-        if(item.text)card.append(makeText("div",item.text,"wall-post-copy"));
-        card.append(makeText("span","Автор: "+item.nickname+" · "+new Date(item.createdAt).toLocaleDateString("ru-RU"),"wall-post-date"));
-        return card;
-      }));
       const suggested=allApproved.filter(item=>item.kind==="streamer");
       communityModerators.splice(0, communityModerators.length, ...allApproved.filter(item=>item.kind==="moderator").map((item,index)=>({
         name:String(item.moderatorName||item.nickname||"Модератор"),

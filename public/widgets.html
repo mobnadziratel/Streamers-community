@@ -2305,9 +2305,10 @@ html:root:root:root body .wd-btn{display:inline-flex;align-items:center;justify-
 html:root:root:root body .wd-btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--hard)!important}
 html:root:root:root body .wd-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--hard)!important}
 html:root:root:root body .wd-btn.secondary{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
-/* Снег сайта не отключается при переключении вкладок виджетов:
-   слой остаётся видимым на фоне, а настройки расположены выше него. */
-html:root:root:root body.fx-tab-active #ny-snow{display:none!important;visibility:hidden!important;animation:none!important}
+/* Зимний снег должен оставаться видимым и на вкладке «Гирлянда».
+   Слой поверх карточек, но не перехватывает мышь и клики. */
+#winter-snow-layer{z-index:10000!important}
+#winter-snow-layer .winter-flake{pointer-events:none!important}
 
 @media(max-width:900px){
  html:root:root:root body .wd-panel{padding:18px 16px 22px}

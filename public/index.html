@@ -4255,7 +4255,6 @@ function activateTab(nextTab) {
   document.getElementById("streamersPanel").hidden = nextTab !== "streamers";
   document.getElementById("moderatorsPanel").hidden = nextTab !== "moderators";
   document.getElementById("clipsPanel").hidden = nextTab !== "clips";
-  document.getElementById("wallPanel").hidden = nextTab !== "wall";
   const brandWordmark = document.getElementById("brandWordmark");
   const brandTop = document.getElementById("brandTop");
   const brandMainLead = document.getElementById("brandMainLead");
@@ -4638,7 +4637,6 @@ if (initialProfileLogin) openStreamerProfile(initialProfileLogin, false);
   }
   function makeText(tag,text,className){const el=document.createElement(tag);if(className)el.className=className;el.textContent=text||"";return el;}
   async function loadApproved(){
-    const wallFeed=byId("communityWallFeed");
     try{
       const response=await fetch("/api/community/posts",{cache:"no-store"}),data=await response.json();
       if(!response.ok)throw new Error(data.error||"Не удалось загрузить публикации.");

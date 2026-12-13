@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Смайлы · виджет для OBS</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:80%;padding:14px 18px;border-radius:10px;background:rgba(10,18,36,.9);color:#fff;font:700 16px/1.45 system-ui,sans-serif;text-align:center}
+</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+<script src="/emotes-fx.js"></script>
+<script src="/emotes-chat.js"></script>
+<script>
+(function(){
+  // Настройки приходят из ссылки виджета (их собирает вкладка «Виджеты» → «Смайлы»).
+  var q=new URLSearchParams(location.search), o=EmoteFX.fromParams(q), stage=document.getElementById("stage");
+  var fx=EmoteFX.create(stage,o), last={};
+  if(q.get("hint")==="1")document.body.style.background="#1b2a3d";
+  if(q.get("demo")==="1")fx.demo(true);
+  if(!o.channel){
+    if(q.get("hint")==="1"&&q.get("demo")!=="1"){var h=document.createElement("div");h.className="hint";h.textContent="В ссылке не указан канал Twitch (параметр channel=…). Создай ссылку на вкладке «Виджеты» → «Смайлы».";document.body.appendChild(h)}
+    return;
+  }
+  EmoteChat.connect({channel:o.channel,thirdParty:o.thirdParty,emoji:o.emoji,onMessage:function(m){
+    if(o.gap>0){var now=Date.now();if(now-(last[m.user]||0)<o.gap*1000)return;last[m.user]=now}   // не чаще раза в N секунд от одного зрителя
+    fx.spawn(m.items);
+  }});
+})();
+</script>
+</body>
+</html>

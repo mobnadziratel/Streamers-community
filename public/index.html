@@ -4097,35 +4097,36 @@ async function refreshSchedules() {
   } catch (error) { console.warn("Could not load Twitch schedules:", error); }
 }
 function applyLiveStatuses(streams) {
-  // Update only the status elements inside their own streamer cards.
-  // Global querySelector() could hit a duplicate data-status in the footer/menu
-  // before the actual directory card and leave the card stuck on loading.
-  const cardsByLogin = new Map(
-    Array.from(document.querySelectorAll("#streamersPanel .streamer[data-streamer-login]"))
-      .map(card => [String(card.dataset.streamerLogin || "").trim().toLowerCase(), card])
-  );
-  streamers.forEach(({name}) => {
-    const login = String(name || "").trim().toLowerCase();
-    const card = cardsByLogin.get(login);
-    if (!card) return;
-    const status = card.querySelector(".live-status[data-status]");
-    const meta = card.querySelector(".stream-meta[data-meta]");
-    if (!status) return;
+  // Update the actual status nodes directly. Do not rely on a second lookup
+  // through card classes/data attributes: that can silently miss every card
+  // while the independent ticker still receives the same API response.
+  const statusNodes = document.querySelectorAll("#streamersPanel .live-status[data-status]");
+  statusNodes.forEach(status => {
+    const login = String(status.dataset.status || "").trim().toLowerCase();
+    if (!login) return;
+    const card = status.closest(".streamer") || status.parentElement;
+    const meta = card ? card.querySelector(".stream-meta[data-meta]") : null;
     const item = getStreamState(streams, login);
+
     status.classList.remove("is-loading", "is-live");
-    if (item && item.isLive) {
+    if (item && item.error) {
+      status.textContent = "СТАТУС НЕДОСТУПЕН";
+      if (meta) meta.textContent = "Не удалось проверить эфир. Данные Twitch неполные.";
+    } else if (item && item.isLive === true) {
       status.classList.add("is-live");
       status.textContent = "В ЭФИРЕ";
       if (meta) {
-        const viewers = Number.isFinite(Number(item.viewerCount)) ? ` · ${Number(item.viewerCount).toLocaleString("ru-RU")} зрителей` : "";
+        const viewers = Number.isFinite(Number(item.viewerCount)) && item.viewerCount !== null
+          ? ` · ${Number(item.viewerCount).toLocaleString("ru-RU")} зрителей`
+          : "";
         meta.textContent = `${item.title || "Прямой эфир"}${viewers}`;
       }
-    } else if (!item || item.error) {
-      status.textContent = "СТАТУС НЕДОСТУПЕН";
-      if (meta) meta.textContent = "Не удалось проверить эфир. Данные Twitch неполные.";
-    } else {
+    } else if (item && item.isLive === false) {
       status.textContent = "НЕ В СЕТИ";
-      if (meta) meta.replaceChildren(...scheduleLines(name));
+      if (meta) meta.replaceChildren(...scheduleLines(login));
+    } else {
+      status.textContent = "СТАТУС НЕДОСТУПЕН";
+      if (meta) meta.textContent = "Для канала нет данных о статусе. Повторная проверка будет автоматически.";
     }
   });
   if (activeTab === "streamers") reorderCategoryCards();

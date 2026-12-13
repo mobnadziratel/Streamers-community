@@ -2720,6 +2720,41 @@ img,video,iframe{max-width:100%}
 <script src="/site-ux.js?v=3" defer></script>
 <script src="/logo-cars.js?v=1" defer></script>
 <script src="/categories.js?v=1" defer></script>
+<style id="brand-logo-polish">
+/* Refined community logo: subtle orbit, shine and a steady glow. */
+header .brand{gap:13px}
+header .logo{
+  position:relative;isolation:isolate;overflow:visible;
+  background:linear-gradient(145deg,#d9ff83 0%,var(--accent) 52%,#8d68ff 100%);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:0 0 0 3px rgba(185,255,54,.08),0 0 22px rgba(185,255,54,.22),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .28s ease,box-shadow .28s ease,filter .28s ease;
+}
+header .logo:before{
+  content:"";position:absolute;inset:-5px;border:1px solid rgba(185,255,54,.35);
+  border-radius:15px;transform:rotate(8deg);z-index:-1;pointer-events:none;
+}
+header .logo:after{
+  content:"✦";position:absolute;right:-7px;top:-9px;color:#fff3a6;
+  font-size:13px;text-shadow:0 0 9px rgba(255,230,130,.9);
+  animation:brand-sparkle 3.2s ease-in-out infinite;
+}
+header .logo:hover{transform:translateY(-2px) rotate(-3deg);filter:saturate(1.15);box-shadow:0 0 0 4px rgba(185,255,54,.1),0 0 30px rgba(185,255,54,.32)}
+header .logo svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.2))}
+header .brand-wordmark{padding:3px 0;text-shadow:0 0 18px rgba(185,255,54,.08)}
+header .brand-wordmark .brand-main{letter-spacing:-.055em}
+header .brand-wordmark .brand-main #brandMainLead{
+  background:linear-gradient(100deg,var(--accent),#e3ff9b 48%,var(--accent));
+  background-size:200% 100%;background-clip:text;-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;animation:brand-word-shine 6s ease-in-out infinite;
+}
+header .brand-wordmark .brand-top,header .brand-wordmark .brand-bottom{letter-spacing:.005em}
+@keyframes brand-sparkle{0%,100%{opacity:.55;transform:scale(.82) rotate(0)}50%{opacity:1;transform:scale(1.18) rotate(18deg)}}
+@keyframes brand-word-shine{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){
+ header .logo:after,header .brand-wordmark .brand-main #brandMainLead{animation:none!important}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap nav">
@@ -4342,40 +4377,50 @@ function activateTab(nextTab) {
   const brandTop = document.getElementById("brandTop");
   const brandMainLead = document.getElementById("brandMainLead");
   const brandBottom = document.getElementById("brandBottom");
+  // Главная вкладка — «Стримерское», модераторы — «Модераторское»,
+  // остальные разделы — «Наше». Слова меняются местами, а не создаются заново.
   const brandState = nextTab === "streamers" ? "streamers" : nextTab === "moderators" ? "moderators" : "community";
   const brandCopy = brandState === "streamers"
-    ? { top: "Модераторское", main: "Стримерское", bottom: "Наше", label: "Модераторское Стримерское комьюнити Наше" }
+    ? { top: "Модераторское", main: "Стримерское", bottom: "Наше", label: "Стримерское комьюнити — Модераторское и наше" }
     : brandState === "moderators"
-      ? { top: "Наше", main: "Модераторское", bottom: "Стримерское", label: "Наше Модераторское комьюнити Стримерское" }
-      : { top: "Стримерское", main: "Наше", bottom: "Модераторское", label: "Стримерское Наше комьюнити Модераторское" };
+      ? { top: "Наше", main: "Модераторское", bottom: "Стримерское", label: "Модераторское комьюнити — наше и стримерское" }
+      : { top: "Стримерское", main: "Наше", bottom: "Модераторское", label: "Наше комьюнити — стримерское и модераторское" };
   brandWordmark.dataset.brandState = brandState;
   brandWordmark.setAttribute("aria-label", brandCopy.label);
-  const wordmarkMotionId = (Number(brandWordmark.dataset.motionId) || 0) + 1;
-  brandWordmark.dataset.motionId = String(wordmarkMotionId);
+
   const wordmarkLines = [
     [brandTop, brandCopy.top],
     [brandMainLead, brandCopy.main],
     [brandBottom, brandCopy.bottom]
   ];
   const reduceWordmarkMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduceWordmarkMotion || !Element.prototype.animate) {
-    wordmarkLines.forEach(([element, nextText]) => { element.textContent = nextText; });
-  } else {
-    // FLIP: слова не «моргают», а плавно переезжают на новые места (с изменением размера и цвета).
-    const els = wordmarkLines.map(([element]) => element);
-    const before = els.map(element => { const cs = getComputedStyle(element), rect = element.getBoundingClientRect(); return { text: element.textContent, left: rect.left, top: rect.top, fs: parseFloat(cs.fontSize), color: cs.color }; });
-    els.forEach(element => element.getAnimations().forEach(animation => animation.cancel()));
-    wordmarkLines.forEach(([element, nextText]) => { element.textContent = nextText; });
+  // Сначала отменяем старые FLIP-анимации: повторный быстрый клик не должен
+  // измерять координаты промежуточного кадра предыдущего перехода.
+  wordmarkLines.forEach(([element]) => {
+    element.getAnimations().forEach(animation => animation.cancel());
+    element.style.transform = "";
+  });
+  const before = wordmarkLines.map(([element]) => {
+    const rect = element.getBoundingClientRect();
+    const cs = getComputedStyle(element);
+    return { text: element.textContent.trim(), left: rect.left, top: rect.top, fs: parseFloat(cs.fontSize), color: cs.color };
+  });
+  wordmarkLines.forEach(([element, nextText]) => { element.textContent = nextText; });
+  if (!reduceWordmarkMotion && Element.prototype.animate) {
     wordmarkLines.forEach(([element, nextText], index) => {
       const from = before.find(item => item.text === nextText);
       if (!from) return;
-      const cs = getComputedStyle(element), rect = element.getBoundingClientRect(), fs = parseFloat(cs.fontSize);
-      const dx = from.left - rect.left, dy = from.top - rect.top, k = from.fs / fs;
-      if (Math.abs(dx) < .5 && Math.abs(dy) < .5 && Math.abs(k - 1) < .01) return;
+      const rect = element.getBoundingClientRect();
+      const cs = getComputedStyle(element);
+      const fs = parseFloat(cs.fontSize);
+      const dx = from.left - rect.left;
+      const dy = from.top - rect.top;
+      const scale = from.fs / fs;
+      if (Math.abs(dx) < .5 && Math.abs(dy) < .5 && Math.abs(scale - 1) < .01) return;
       element.animate([
-        { transformOrigin: "0 50%", transform: `translate(${dx}px, ${dy}px) scale(${k})`, color: from.color },
+        { transformOrigin: "0 50%", transform: `translate(${dx}px, ${dy}px) scale(${scale})`, color: from.color },
         { transformOrigin: "0 50%", transform: "translate(0, 0) scale(1)", color: cs.color }
-      ], { duration: 720, delay: index * 30, easing: "cubic-bezier(.22, 1, .36, 1)" });
+      ], { duration: 680, delay: index * 35, easing: "cubic-bezier(.22, 1, .36, 1)" });
     });
   }
   const heroSection = document.querySelector(".hero");

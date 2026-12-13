@@ -68,7 +68,7 @@ h1 span{color:var(--accent)}
 .info{min-width:0;flex:1}
 .name{font-size:17px;font-weight:800;letter-spacing:-.025em;overflow-wrap:anywhere}
 .handle{font-size:13px;color:var(--muted);margin-top:5px}
-.card-description{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.card-description{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.45;display:block;overflow:visible;overflow-wrap:anywhere;white-space:normal}
 .contact-line{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:7px;color:var(--accent);font-size:11px;font-weight:750;line-height:1.45;overflow-wrap:anywhere}.profile-contacts{margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--accent);font-size:13px;font-weight:750;line-height:1.55;overflow-wrap:anywhere}
 html[data-theme="light"] .card-description{color:#656978}
 .status-line{display:flex;align-items:center;min-width:0;padding-left:8px;margin-top:9px}
@@ -2967,7 +2967,7 @@ const streamers = [
     {label:"TikTok", url:"https://www.tiktok.com/@uman_kind"}
    ]},
   {name:"d1unizi", url:"https://www.twitch.tv/d1unizi", group:"main",
-   description:"Стример от и для народа — Диунизи. Почта: mediadiuakk@gmail.com",
+   description:"Стример от и для народа — Диунизи.",
    links:[
     {label:"DonationAlerts", url:"https://www.donationalerts.com/r/d1unizi"},
     {label:"MemeAlerts", url:"https://memealerts.com/diunizi"},
@@ -4474,7 +4474,7 @@ function splitStreamerDescription(value) {
       return " ";
     });
   });
-  description = description.replace(/\s{2,}/g, " ").replace(/\s+([.,;:!?])/g, "$1")
+  description = description.replace(/\b(?:почта|email|e-mail)\s*[:—-]?\s*$/i, "").replace(/\s{2,}/g, " ").replace(/\s+([.,;:!?])/g, "$1")
     .replace(/^[\s.,;:—-]+|[\s.,;:—-]+$/g, "").trim();
   return {description, contacts};
 }

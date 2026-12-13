@@ -3818,7 +3818,9 @@ function render(filter="") {
   document.getElementById("streamersPanel").hidden = activeTab !== "streamers";
   document.getElementById("moderatorsPanel").hidden = activeTab !== "moderators";
   document.getElementById("clipsPanel").hidden = activeTab !== "clips";
-  document.getElementById("wallPanel").hidden = activeTab !== "wall";
+  // Блока «Стена» в разметке больше нет — без проверки render() падал здесь и не доходил до запроса статусов.
+  const wallPanelEl = document.getElementById("wallPanel");
+  if (wallPanelEl) wallPanelEl.hidden = activeTab !== "wall";
   if (activeTab === "clips") loadClips();
   updateStreamerCount(visibleCount);
   document.getElementById("empty").style.display = activeTab === "streamers" && visibleCount ? "none" : (activeTab === "streamers" ? "block" : "none");

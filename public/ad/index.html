@@ -410,10 +410,15 @@ html[data-theme="light"] .qr-label{
 }
 .banner:hover{background:transparent!important;box-shadow:none!important;transform:none!important}
 .ad-clean-layout{
-  display:grid;width:100%;min-height:112px;
-  grid-template-columns:84px minmax(0,1fr) 104px;
-  align-items:center;column-gap:clamp(10px,2vw,22px);
-}
+   display:grid;width:max-content;max-width:100%;min-height:112px;
+   grid-template-columns:84px 76px minmax(180px,360px) 104px;
+   align-items:center;column-gap:18px;
+ }
+ .ad-copy{min-width:0;width:100%}
+ .ad-qr-wrap{justify-self:start}
+ @media(max-width:560px){
+   .ad-clean-layout{width:100%;grid-template-columns:58px 54px minmax(110px,1fr) 68px;column-gap:8px}
+ }
 .ad-platform{display:grid;place-items:center;width:40px;height:40px;color:#9147ff}
 .ad-platform svg{display:block;width:36px;height:36px}
 .ad-name{

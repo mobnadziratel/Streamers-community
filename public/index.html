@@ -4159,17 +4159,15 @@ async function refreshLiveStatuses() {
       // A temporary Twitch/API/network failure must not overwrite the last
       // confirmed live/offline state. Only show unavailable before the first
       // successful status response; keep known statuses during transient outages.
-      if (!Object.keys(latestStreamData).length) {
-        // Never leave cards stuck on «Проверяем эфир…»: a network/server timeout
-        // must resolve to an explicit unavailable state until the next retry.
-        document.querySelectorAll("#streamersPanel .live-status.is-loading").forEach(el => {
-          el.classList.remove("is-loading", "is-live");
-          el.textContent = "СТАТУС НЕДОСТУПЕН";
-        });
-        document.querySelectorAll("#streamersPanel .stream-meta").forEach(el => {
-          if (!el.textContent.trim()) el.textContent = "Не удалось проверить эфир. Повторная проверка будет автоматически.";
-        });
-      }
+      // Always resolve any card that is still loading, even when older cached
+      // data exists. A failed refresh must never leave a newly rendered card pending.
+      document.querySelectorAll("#streamersPanel .live-status.is-loading").forEach(el => {
+        el.classList.remove("is-loading", "is-live");
+        el.textContent = "СТАТУС НЕДОСТУПЕН";
+      });
+      document.querySelectorAll("#streamersPanel .stream-meta").forEach(el => {
+        if (!el.textContent.trim()) el.textContent = "Не удалось проверить эфир. Повторная проверка будет автоматически.";
+      });
       console.warn("Live status refresh failed; keeping last confirmed statuses:", error);
     } finally {
       statusRequestInFlight = null;

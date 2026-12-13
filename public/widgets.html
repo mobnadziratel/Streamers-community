@@ -2136,11 +2136,11 @@ html[data-theme="light"] .random-streamer-button,html[data-theme="light"] .refre
 html[data-theme="light"] footer b{color:#258eae!important}
 
 
-/* === Festive winter atmosphere: snowfall, snowdrifts and snowmen === */
-/* Слой снега находится внутри активной вкладки: виден на фоне, но не перекрывает карточки настроек. */
-#winter-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1!important;contain:strict}
-.wd-panel{position:relative;isolation:isolate;z-index:auto!important}
-.wd-panel .wd-settings,.wd-panel .wd-side,.wd-panel>.wd-link{position:relative;z-index:2}
+/* === Festive winter atmosphere: global snowfall behind settings === */
+/* Один общий слой на body: не попадает под clipping/paint containment отдельных вкладок. */
+#winter-snow-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:20!important;contain:layout style}
+.wd-panel{position:relative;isolation:auto;z-index:auto!important}
+.wd-panel .wd-settings,.wd-panel .wd-side,.wd-panel>.wd-link{position:relative;z-index:21!important}
 .winter-flake{position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:rgba(238,250,255,var(--o));box-shadow:0 0 7px rgba(196,235,255,.5);animation:winter-fall var(--d) linear var(--delay) infinite;will-change:transform}
 @keyframes winter-fall{0%{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(var(--drift),50vh,0)}100%{transform:translate3d(calc(var(--drift)*-.55),110vh,0)}}
 .winter-mascot{position:fixed;z-index:9997;bottom:8px;font-size:clamp(38px,5vw,66px);line-height:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.22));pointer-events:none;user-select:none;animation:winter-bob 4s ease-in-out infinite}
@@ -2702,7 +2702,7 @@ html:root:root:root body.fx-tab-active #ny-snow{display:none!important;visibilit
  });
  update();
 })();
-(function initWidgetTabs(){const tabs=[["chat",document.getElementById("chatWidgetTab"),document.getElementById("chatWidgetPanel")],["city",document.getElementById("cityWidgetTab"),document.getElementById("cityWidgetPanel")],["snow",document.getElementById("snowWidgetTab"),document.getElementById("snowWidgetPanel")],["garland",document.getElementById("garlandWidgetTab"),document.getElementById("garlandWidgetPanel")],["emotes",document.getElementById("emotesWidgetTab"),document.getElementById("emotesWidgetPanel")],["music",document.getElementById("musicWidgetTab"),document.getElementById("musicWidgetPanel")]],intro=document.getElementById("chatIntro"),obs=document.getElementById("obsLinkPanel"),key="small-streamers-widget-active-tab";if(tabs.some(t=>!t[1]||!t[2]))return;function activate(name,save=true){for(const[n,b,p]of tabs){b.classList.toggle("active",n===name);b.setAttribute("aria-selected",String(n===name));p.hidden=n!==name}const snow=document.getElementById("winter-snow-layer");const activePanel=tabs.find(([n])=>n===name)?.[2];if(snow&&activePanel&&snow.parentElement!==activePanel)activePanel.prepend(snow);if(save)try{localStorage.setItem(key,name)}catch(_){}}let saved="chat";try{saved=new URLSearchParams(location.search).get("tab")||localStorage.getItem(key)||"chat"}catch(_){}activate(tabs.some(t=>t[0]===saved)?saved:"chat",false);tabs.forEach(([name,b])=>b.addEventListener("click",()=>activate(name)))})();;
+(function initWidgetTabs(){const tabs=[["chat",document.getElementById("chatWidgetTab"),document.getElementById("chatWidgetPanel")],["city",document.getElementById("cityWidgetTab"),document.getElementById("cityWidgetPanel")],["snow",document.getElementById("snowWidgetTab"),document.getElementById("snowWidgetPanel")],["garland",document.getElementById("garlandWidgetTab"),document.getElementById("garlandWidgetPanel")],["emotes",document.getElementById("emotesWidgetTab"),document.getElementById("emotesWidgetPanel")],["music",document.getElementById("musicWidgetTab"),document.getElementById("musicWidgetPanel")]],intro=document.getElementById("chatIntro"),obs=document.getElementById("obsLinkPanel"),key="small-streamers-widget-active-tab";if(tabs.some(t=>!t[1]||!t[2]))return;function activate(name,save=true){for(const[n,b,p]of tabs){b.classList.toggle("active",n===name);b.setAttribute("aria-selected",String(n===name));p.hidden=n!==name}if(save)try{localStorage.setItem(key,name)}catch(_){}}let saved="chat";try{saved=new URLSearchParams(location.search).get("tab")||localStorage.getItem(key)||"chat"}catch(_){}activate(tabs.some(t=>t[0]===saved)?saved:"chat",false);tabs.forEach(([name,b])=>b.addEventListener("click",()=>activate(name)))})();;
 
 (function initMusicWidget(){
  const $=id=>document.getElementById(id),form=$("musicRequestForm"),channel=$("musicChannel"),nickname=$("musicNickname"),videoUrl=$("musicUrl"),requestStatus=$("musicRequestStatus");
@@ -2743,8 +2743,7 @@ html:root:root:root body.fx-tab-active #ny-snow{display:none!important;visibilit
   f.style.setProperty("--static-y",(Math.random()*100).toFixed(1)+"vh");
   layer.appendChild(f);
  }
- const activeWidgetPanel=document.querySelector(".city-widget-panel:not([hidden])");
- (activeWidgetPanel||document.body).prepend(layer);
+ document.body.prepend(layer);
  const drift=document.createElement("div");drift.id="winter-snowdrift";drift.setAttribute("aria-hidden","true");
  const ticker=document.createElement("div");ticker.id="winter-live-ticker";ticker.setAttribute("role","status");ticker.setAttribute("aria-live","polite");
  const tickerLabel=document.createElement("span");tickerLabel.className="winter-ticker-label";tickerLabel.textContent="❄ СЕЙЧАС В ЭФИРЕ";

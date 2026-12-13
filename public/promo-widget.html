@@ -38,7 +38,8 @@ const params=new URLSearchParams(location.search);
 const items=[
   {name:"brill1antt",url:"https://www.twitch.tv/brill1antt",login:"brill1antt"},
   {name:"mob_nadziratel",url:"https://www.twitch.tv/mob_nadziratel",login:"mob_nadziratel"},
-  {name:"Низина Твича",url:"https://t.me/Ntwich",login:null}
+  {name:"Small Streamers",url:"https://small-streamers.a.2na.am",login:null},
+  {name:"Низина Твича",url:"https://t.me/ntwich",login:null}
 ];
 if(params.get("qr")==="0")document.body.classList.add("hide-qr");
 const size=Math.max(48,Math.min(256,Number(params.get("size"))||96));

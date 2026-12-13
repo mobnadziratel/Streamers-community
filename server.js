@@ -288,20 +288,56 @@ async function getCollaborations() {
 }
 
 let streamsFetchedAt = 0, streamsFailUntil = 0, streamsLastError = null;
+// Если Twitch недоступен дольше 5 минут, старые данные уже нельзя выдавать за актуальные:
+// иначе закончившийся стрим навсегда остаётся «В ЭФИРЕ». Лучше честно показать «СТАТУС НЕДОСТУПЕН».
+const STREAMS_STALE_MS = 5 * 60_000;
+const streamsAreStale = () => !streamsFetchedAt || Date.now() - streamsFetchedAt > STREAMS_STALE_MS;
 async function getStreams() {
-  if (Date.now() < cacheExpiresAt) return cachedStreams;
-  if (Date.now() < streamsFailUntil && !streamsFetchedAt) throw streamsLastError;
+  if (Date.now() < cacheExpiresAt && !streamsAreStale()) return cachedStreams;
+  if (Date.now() < streamsFailUntil) {
+    if (streamsAreStale()) throw streamsLastError;
+    return cachedStreams;
+  }
   if (!refreshInFlight) {
     refreshInFlight = fetchStreams().then(result => { streamsFetchedAt = Date.now(); streamsFailUntil = 0; return result; }).catch(error => {
-      // Сбой Twitch: отдаём последние известные данные и повторяем попытку не чаще раза в 15 секунд.
+      // Сбой Twitch: недолго отдаём последние известные данные и повторяем попытку не чаще раза в 10 секунд.
       console.error("Twitch streams refresh failed:", error.message);
-      cacheExpiresAt = Date.now() + 15_000;
-      if (streamsFetchedAt) return cachedStreams;
-      streamsFailUntil = Date.now() + 10_000; streamsLastError = error;
+      streamsLastError = error;
+      streamsFailUntil = Date.now() + 10_000;
+      if (!streamsAreStale()) { cacheExpiresAt = Date.now() + 15_000; return cachedStreams; }
       throw error;
     }).finally(() => { refreshInFlight = null; });
   }
   return refreshInFlight;
+}
+
+// Каналы, которых нет в LOGINS (например, стримеры, добавленные сообществом на сайте).
+// Фронтенд присылает их в ?extra=login1,login2 — без этого такие карточки навсегда оставались
+// в состоянии «СТАТУС НЕДОСТУПЕН». Результаты кэшируются на 30 секунд.
+const extraStreamsCache = new Map();
+async function getExtraStreams(rawList) {
+  const known = new Set(LOGINS.map(login => login.toLowerCase()));
+  const wanted = [...new Set(String(rawList || "").toLowerCase().split(",").map(v => v.trim()))]
+    .filter(login => /^[a-z0-9_]{1,25}$/.test(login) && !known.has(login))
+    .slice(0, 50);
+  const result = {};
+  if (!wanted.length) return result;
+  const now = Date.now();
+  const missing = wanted.filter(login => { const hit = extraStreamsCache.get(login); return !hit || now - hit.at > 30_000; });
+  if (missing.length) {
+    const params = new URLSearchParams();
+    missing.forEach(login => params.append("user_login", login));
+    const data = await helix("streams", params);
+    const live = new Map((data.data || []).map(stream => [String(stream.user_login || "").toLowerCase(), stream]));
+    missing.forEach(login => {
+      const stream = live.get(login);
+      extraStreamsCache.set(login, { at: Date.now(), state: stream
+        ? { isLive: true, viewerCount: Number(stream.viewer_count || 0), title: String(stream.title || ""), startedAt: String(stream.started_at || "") }
+        : { isLive: false, viewerCount: null, title: null } });
+    });
+  }
+  wanted.forEach(login => { const hit = extraStreamsCache.get(login); if (hit) result[login] = hit.state; });
+  return result;
 }
 
 
@@ -1231,7 +1267,11 @@ async function handleRequest(req, res) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
     try {
-      const streams = await getStreams();
+      const baseStreams = await getStreams();
+      let extraStreams = {};
+      try { extraStreams = await getExtraStreams(url.searchParams.get("extra")); }
+      catch (extraError) { console.warn("Extra streams lookup failed:", extraError.message); }
+      const streams = { ...extraStreams, ...baseStreams };
       res.writeHead(200);
       res.end(JSON.stringify({ updatedAt: new Date(streamsFetchedAt || Date.now()).toISOString(), streams }));
     } catch (error) {

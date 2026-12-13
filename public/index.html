@@ -4134,14 +4134,33 @@ function applyLiveStatuses(streams) {
 
 refreshSchedules();
 setInterval(refreshSchedules, 10 * 60_000);
+// Стримеры, добавленные сообществом, отсутствуют в списке сервера — передаём их логины отдельно,
+// иначе их карточки навсегда остаются в состоянии «СТАТУС НЕДОСТУПЕН».
+function streamsApiUrl() {
+  const extra = streamers
+    .filter(person => person.communitySuggested)
+    .map(person => String(person.name || "").trim().toLowerCase())
+    .filter(login => /^[a-z0-9_]{1,25}$/.test(login));
+  return extra.length ? `/api/streams?extra=${encodeURIComponent([...new Set(extra)].join(","))}` : "/api/streams";
+}
+let statusRetryTimer = null;
+const STATUS_STALE_MS = 5 * 60_000;
 async function refreshLiveStatuses() {
   if (statusRequestInFlight) return statusRequestInFlight;
   // Avoid starting a request on every search keystroke or rapid tab switch.
-  if (Date.now() - lastStatusAttemptAt < 8_000) return;
+  // Раньше слишком частый вызов просто терялся, и новые карточки зависали на «Проверяем эфир…»
+  // до следующего опроса через минуту. Теперь повторяем запрос, как только пройдёт пауза.
+  const sinceLast = Date.now() - lastStatusAttemptAt;
+  if (sinceLast < 8_000) {
+    if (!statusRetryTimer) {
+      statusRetryTimer = setTimeout(() => { statusRetryTimer = null; refreshLiveStatuses(); }, 8_000 - sinceLast + 50);
+    }
+    return;
+  }
   lastStatusAttemptAt = Date.now();
   statusRequestInFlight = (async () => {
     try {
-      const response = await fetch("/api/streams", { cache: "no-store", signal: AbortSignal.timeout(18_000) });
+      const response = await fetch(streamsApiUrl(), { cache: "no-store", signal: AbortSignal.timeout(18_000) });
       if (!response.ok) throw new Error(`Status endpoint unavailable (${response.status})`);
       const payload = await response.json();
       if (!payload || !payload.streams || typeof payload.streams !== "object") {
@@ -4162,10 +4181,19 @@ async function refreshLiveStatuses() {
       // successful status response; keep known statuses during transient outages.
       // Always resolve any card that is still loading, even when older cached
       // data exists. A failed refresh must never leave a newly rendered card pending.
-      document.querySelectorAll("#streamersPanel .live-status.is-loading").forEach(el => {
+      // Если успешного ответа не было слишком давно, «В ЭФИРЕ»/«НЕ В СЕТИ» уже недостоверны —
+      // честно показываем, что статус недоступен.
+      const dataIsStale = !latestStatusFetchedAt || Date.now() - latestStatusFetchedAt > STATUS_STALE_MS;
+      const unavailableSelector = dataIsStale ? "#streamersPanel .live-status[data-status]" : "#streamersPanel .live-status.is-loading";
+      document.querySelectorAll(unavailableSelector).forEach(el => {
         el.classList.remove("is-loading", "is-live");
         el.textContent = "СТАТУС НЕДОСТУПЕН";
       });
+      if (dataIsStale) {
+        document.querySelectorAll("#streamersPanel .stream-meta[data-meta]").forEach(el => {
+          el.textContent = "Не удалось проверить эфир. Повторная проверка будет автоматически.";
+        });
+      }
       document.querySelectorAll("#streamersPanel .stream-meta").forEach(el => {
         if (!el.textContent.trim()) el.textContent = "Не удалось проверить эфир. Повторная проверка будет автоматически.";
       });
@@ -4190,7 +4218,7 @@ async function refreshLiveStatuses() {
     if (label) label.textContent = "Проверяем эфиры…";
     // Keep the previous message in place while checking so the button does not jump back.
     try {
-      const response = await fetch("/api/streams", { cache: "no-store", signal: AbortSignal.timeout(18_000) });
+      const response = await fetch(streamsApiUrl(), { cache: "no-store", signal: AbortSignal.timeout(18_000) });
       if (!response.ok) throw new Error(`Status endpoint unavailable (${response.status})`);
       const payload = await response.json();
       if (!payload || !payload.streams || typeof payload.streams !== "object") {

@@ -86,7 +86,9 @@ const LOGINS = [
   "alicefagg",
   "uman_kind",
   "ugucyugaha",
-  "ivi_owl"
+  "ivi_owl",
+  "swentyyyboy",
+  "zzemle"
 ];
 
 let token = null;

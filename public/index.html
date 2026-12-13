@@ -3842,12 +3842,6 @@ function render(filter="") {
         blurb.textContent = parts.description;
         info.insertBefore(blurb, statusLine || null);
       }
-      if (parts.contacts.length) {
-        const contacts = document.createElement('div');
-        contacts.className = 'contact-line';
-        contacts.textContent = 'Контакты: ' + parts.contacts.join(' · ');
-        info.insertBefore(contacts, statusLine || null);
-      }
     }
     const cardLinks = !moderator && person ? [...(person.links || [])].sort((a, b) => ((String(a.label || '').trim().toLowerCase() === 'twitch') ? -1 : (String(b.label || '').trim().toLowerCase() === 'twitch') ? 1 : String(a.label || '').localeCompare(String(b.label || ''), 'ru', { sensitivity: 'base' }))) : [];
     if (!moderator && person) {
@@ -4579,8 +4573,8 @@ function openStreamerProfile(login, updateHistory = false) {
   description.textContent = descriptionParts.description;
   description.hidden = !descriptionParts.description;
   const profileContacts = document.getElementById("profileContacts");
-  profileContacts.textContent = descriptionParts.contacts.length ? "Контакты: " + descriptionParts.contacts.join(" · ") : "";
-  profileContacts.hidden = !descriptionParts.contacts.length;
+  profileContacts.textContent = "";
+  profileContacts.hidden = true;
 
   const socialList = document.getElementById("profileSocialLinks");
   socialList.replaceChildren();

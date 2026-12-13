@@ -59,11 +59,25 @@
       // «Свернуть все / Развернуть все»
       if (list.length > 1) {
         var tools = document.createElement("div"); tools.className = "category-tools";
+        function animateToolsMove(element, before) {
+          if (!element || !before || !element.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var after = element.getBoundingClientRect();
+          var dx = before.left - after.left, dy = before.top - after.top;
+          if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+          element.animate(
+            [{ transform: "translate(" + dx + "px," + dy + "px)" }, { transform: "translate(0,0)" }],
+            { duration: 460, easing: "cubic-bezier(.22,.75,.2,1)" }
+          );
+        }
         function bulk(state) {
+          var before = tools.getBoundingClientRect();
           var set = [];
           list.forEach(function (c) { c.apply(state, !state); if (state) set.push(c.cat.id); });
           var others = load().filter(function (id) { return !list.some(function (c) { return c.cat.id === id; }); });
           save(others.concat(set)); collapsed = others.concat(set);
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () { animateToolsMove(tools, before); });
+          });
         }
         [["Свернуть все", true], ["Развернуть все", false]].forEach(function (d) {
           var b = document.createElement("button"); b.type = "button"; b.className = "category-tool"; b.textContent = d[0];

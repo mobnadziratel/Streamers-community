@@ -2769,9 +2769,31 @@ header .brand-wordmark .brand-top,header .brand-wordmark .brand-bottom{letter-sp
   <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему"><span class="theme-icon" id="themeIcon">☀️</span><span id="themeLabel">Светлая тема</span></button>
 </div></header>
 <main class="wrap">
-  <section class="hero">
-    <h1 id="sectionHeading"><span>СТРИМЕРЫ</span></h1>
-    <p class="lead" id="sectionDescription">Выбирай канал, чтобы открыть Twitch и посмотреть трансляцию.</p>
+  <section class="hero hero-3d" id="hero" aria-labelledby="sectionHeading">
+    <div class="hero-stage" data-parallax-stage>
+      <div class="hero-layer hero-layer--back" aria-hidden="true">
+        <span class="hero-orb hero-orb--a"></span>
+        <span class="hero-orb hero-orb--b"></span>
+        <span class="hero-orb hero-orb--c"></span>
+        <span class="hero-grid"></span>
+      </div>
+      <div class="hero-layer hero-layer--mid" data-parallax="0.04">
+        <p class="hero-eyebrow cascade-item" style="--i:0">Small Streamers Community</p>
+        <h1 id="sectionHeading" class="hero-title cascade-item" style="--i:1">
+          <span class="hero-title-line" id="sectionHeadingText">СТРИМЕРЫ</span>
+        </h1>
+        <p class="lead hero-lead cascade-item" id="sectionDescription" style="--i:2">Выбирай канал, чтобы открыть Twitch и посмотреть трансляцию.</p>
+        <div class="hero-meta cascade-item" style="--i:3">
+          <span class="hero-pill"><span class="hero-pill-dot"></span> Живое комьюнити</span>
+          <span class="hero-pill">Каталог · Клипы · Стена</span>
+        </div>
+      </div>
+      <div class="hero-layer hero-layer--front" aria-hidden="true" data-parallax="0.08">
+        <span class="hero-float hero-float--1"></span>
+        <span class="hero-float hero-float--2"></span>
+        <span class="hero-float hero-float--3"></span>
+      </div>
+    </div>
   </section>
   <div class="tabs" role="tablist" aria-label="Разделы сообщества">
     <button class="tab-button active" id="streamersTab" role="tab" aria-selected="true" type="button">СТРИМЕРЫ</button>
@@ -4389,8 +4411,17 @@ function activateTab(nextTab) {
   const heroSection = document.querySelector(".hero");
   const sectionHeading = document.getElementById("sectionHeading").querySelector("span");
   const sectionDescription = document.getElementById("sectionDescription");
-  sectionHeading.textContent = heading;
-  sectionDescription.textContent = description;
+  // Micro switch animation for title
+  if (sectionHeading && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    sectionHeading.classList.add("is-switching");
+    setTimeout(() => {
+      sectionHeading.textContent = heading;
+      sectionHeading.classList.remove("is-switching");
+    }, 180);
+  } else if (sectionHeading) {
+    sectionHeading.textContent = heading;
+  }
+  if (sectionDescription) sectionDescription.textContent = description;
   const activePanel = document.getElementById({
     streamers: "streamersPanel",
     moderators: "moderatorsPanel",
@@ -4985,6 +5016,438 @@ if (initialProfileLogin) openStreamerProfile(initialProfileLogin, false);
 header .brand-wordmark{width:220px!important;min-width:220px!important;max-width:220px!important;flex:0 0 220px!important}
 @media(max-width:680px){header .brand-wordmark{width:118px!important;min-width:118px!important;max-width:118px!important;flex:0 0 118px!important}}
 </style>
+
+<style id="hierarchy-3d-scroll">
+/* ========== VISUAL HIERARCHY + 3D HERO + CASCADE + SCROLL + MICRO ========== */
+:root{
+  --hero-depth: 48px;
+  --ease-out: cubic-bezier(.2,.75,.25,1);
+  --ease-spring: cubic-bezier(.22,1.15,.36,1);
+}
+
+/* Stronger hierarchy: larger type scale, clearer spacing rhythm */
+.hero-3d{
+  position:relative;
+  padding: clamp(48px, 9vh, 96px) 0 clamp(28px, 5vh, 48px);
+  max-width: none;
+  margin: 0 calc(50% - 50vw);
+  width: 100vw;
+  overflow: clip;
+  isolation: isolate;
+}
+.hero-3d .hero-stage{
+  position:relative;
+  width: min(1120px, calc(100% - 36px));
+  margin: 0 auto;
+  min-height: clamp(220px, 32vh, 340px);
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+.hero-layer{
+  position:relative;
+  transform-style: preserve-3d;
+}
+.hero-layer--back{
+  position:absolute;
+  inset: -20% -10% -30% -10%;
+  pointer-events:none;
+  z-index:0;
+}
+.hero-layer--mid{
+  position:relative;
+  z-index:2;
+  max-width: 820px;
+  transform: translateZ(0);
+}
+.hero-layer--front{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:3;
+}
+
+/* Decorative 3D orbs / depth */
+.hero-orb{
+  position:absolute;
+  border-radius:50%;
+  filter: blur(40px);
+  opacity:.55;
+  will-change: transform;
+  animation: orb-float 14s ease-in-out infinite;
+}
+.hero-orb--a{
+  width: min(420px, 55vw); height: min(420px, 55vw);
+  left: -8%; top: -30%;
+  background: radial-gradient(circle at 30% 30%, rgba(185,255,54,.35), transparent 65%);
+  animation-delay: 0s;
+}
+.hero-orb--b{
+  width: min(280px, 40vw); height: min(280px, 40vw);
+  right: 5%; top: 10%;
+  background: radial-gradient(circle at 40% 40%, rgba(145,71,255,.32), transparent 70%);
+  animation-delay: -4s;
+  animation-duration: 18s;
+}
+.hero-orb--c{
+  width: min(200px, 30vw); height: min(200px, 30vw);
+  left: 35%; bottom: -20%;
+  background: radial-gradient(circle at 50% 50%, rgba(102,209,230,.22), transparent 70%);
+  animation-delay: -7s;
+  animation-duration: 16s;
+}
+@keyframes orb-float{
+  0%,100%{ transform: translate3d(0,0,0) scale(1); }
+  33%{ transform: translate3d(2%, 3%, 0) scale(1.04); }
+  66%{ transform: translate3d(-2%, -2%, 0) scale(.97); }
+}
+.hero-grid{
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 70% 60% at 30% 40%, #000 20%, transparent 75%);
+  opacity:.5;
+  transform: perspective(800px) rotateX(58deg) translateY(-20%) scale(1.4);
+  transform-origin: center top;
+}
+
+/* Title hierarchy */
+.hero-eyebrow{
+  display:inline-flex; align-items:center; gap:10px;
+  margin:0 0 14px;
+  color: var(--accent);
+  font-weight:800; font-size:12px; letter-spacing:.2em; text-transform:uppercase;
+}
+.hero-eyebrow::before{
+  content:""; width:28px; height:2px; border-radius:2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.hero-title{
+  margin:0 0 16px;
+  font-family: Unbounded, Manrope, system-ui, sans-serif;
+  font-weight:800;
+  font-size: clamp(42px, 8.5vw, 76px);
+  line-height: .95;
+  letter-spacing: -.04em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.hero-title-line{
+  display:inline-block;
+  background: linear-gradient(105deg, #fff 0%, #e8ffe0 35%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(185,255,54,.18));
+  transform: translateZ(24px);
+}
+.hero-lead{
+  margin:0 0 22px;
+  max-width: 34em;
+  font-size: clamp(16px, 2.1vw, 19px);
+  line-height: 1.55;
+  color: var(--muted);
+  font-weight: 550;
+}
+.hero-meta{ display:flex; flex-wrap:wrap; gap:10px; }
+.hero-pill{
+  display:inline-flex; align-items:center; gap:8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+  backdrop-filter: blur(10px);
+  font-size: 12px; font-weight: 750; color: var(--muted);
+  letter-spacing: .02em;
+}
+.hero-pill-dot{
+  width:7px; height:7px; border-radius:50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+@keyframes pulse-dot{
+  0%,100%{ box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+  50%{ box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 8%, transparent); }
+}
+
+/* Floating micro 3D cards */
+.hero-float{
+  position:absolute;
+  width: 72px; height: 72px;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  box-shadow: 0 20px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+  backdrop-filter: blur(8px);
+  transform: rotateX(12deg) rotateY(-18deg);
+  animation: float-card 9s ease-in-out infinite;
+}
+.hero-float--1{ right: 4%; top: 8%; animation-delay:0s; }
+.hero-float--2{ right: 14%; bottom: 12%; width:54px; height:54px; animation-delay:-3s; transform: rotateX(-8deg) rotateY(22deg); }
+.hero-float--3{ left: 58%; top: 55%; width:40px; height:40px; animation-delay:-5.5s; opacity:.7; }
+@keyframes float-card{
+  0%,100%{ transform: translateY(0) rotateX(12deg) rotateY(-18deg); }
+  50%{ transform: translateY(-14px) rotateX(8deg) rotateY(-12deg); }
+}
+
+/* Cascade entrance */
+.cascade-item{
+  opacity: 0;
+  transform: translate3d(0, 28px, -40px) rotateX(8deg);
+  filter: blur(6px);
+  animation: cascade-in .85s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+.hero-3d.is-ready .cascade-item{ /* keeps final state */ }
+@keyframes cascade-in{
+  to{
+    opacity: 1;
+    transform: translate3d(0,0,0) rotateX(0);
+    filter: blur(0);
+  }
+}
+
+/* Tabs + sections hierarchy */
+.tabs{
+  position: relative;
+  z-index: 4;
+  margin-top: 8px;
+}
+.category{
+  --reveal-y: 36px;
+}
+.category .category-title,
+.category .category-head{
+  opacity: 0;
+  transform: translateY(var(--reveal-y));
+  transition: opacity .6s var(--ease-out), transform .7s var(--ease-out);
+}
+.category.is-inview .category-title,
+.category.is-inview .category-head{
+  opacity: 1;
+  transform: translateY(0);
+}
+.category:not(.is-inview) .grid .streamer{
+  opacity: 0;
+  transform: translateY(22px) scale(.985);
+}
+.category .grid .streamer{
+  transition: opacity .5s var(--ease-out), transform .55s var(--ease-out), border-color .18s, background .18s, box-shadow .2s;
+  transition-delay: var(--stagger, 0ms);
+}
+.category.is-inview .grid .streamer{
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+/* When filter/search already applied, don't fight existing classes */
+.streamer.is-filter-hiding,
+.streamer.is-filter-entering{
+  transition: opacity .2s ease, transform .2s ease !important;
+}
+
+/* Microinteractions */
+.tab-button{
+  transition: transform .18s var(--ease-out), background .18s, color .18s, border-color .18s, box-shadow .2s !important;
+}
+.tab-button:hover:not(.active){
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,.18);
+}
+.tab-button:active{ transform: scale(.97); }
+.streamer{
+  transition: transform .22s var(--ease-out), border-color .18s, background .18s, box-shadow .25s !important;
+}
+.streamer:hover{
+  transform: translateY(-5px) scale(1.01);
+  box-shadow: 0 18px 36px rgba(0,0,0,.28), 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.streamer:active{ transform: translateY(-2px) scale(.995); }
+.random-streamer-button:hover:not(:disabled){
+  transform: translateY(-3px) scale(1.02);
+}
+.search input:focus{
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+  border-color: var(--accent);
+}
+
+/* Light theme tweaks */
+html[data-theme="light"] .hero-title-line{
+  background: linear-gradient(105deg, #0b0b0f 0%, #1a2a10 40%, #5a8a12 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+html[data-theme="light"] .hero-orb--a{ opacity:.35; }
+html[data-theme="light"] .hero-grid{ opacity:.25; }
+html[data-theme="light"] .hero-float{
+  background: linear-gradient(145deg, rgba(255,255,255,.9), rgba(255,255,255,.55));
+  border-color: rgba(0,0,0,.08);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce){
+  .cascade-item,
+  .hero-orb,
+  .hero-float,
+  .hero-pill-dot{
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .category .category-title,
+  .category .category-head,
+  .category .grid .streamer{
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .streamer:hover, .tab-button:hover{ transform: none !important; }
+}
+
+@media (max-width: 650px){
+  .hero-3d{ padding: 36px 0 24px; }
+  .hero-float{ display:none; }
+  .hero-title{ font-size: clamp(34px, 11vw, 48px); }
+  .hero-stage{ min-height: auto; }
+}
+
+/* Override legacy mobile hero "card" look so 3D hero stays full-bleed */
+@media (max-width: 650px) {
+  .hero.hero-3d {
+    width: 100vw !important;
+    margin: 0 calc(50% - 50vw) !important;
+    padding: 32px 0 20px !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    min-width: 0 !important;
+  }
+  .hero.hero-3d .hero-title,
+  .hero.hero-3d #sectionHeading {
+    font-size: clamp(36px, 11vw, 52px) !important;
+    line-height: 0.98 !important;
+  }
+  .hero.hero-3d .lead,
+  .hero.hero-3d .hero-lead {
+    font-size: 15px !important;
+  }
+}
+@media (max-width: 390px) {
+  .hero.hero-3d { padding: 28px 0 18px !important; }
+  .hero.hero-3d .hero-title,
+  .hero.hero-3d #sectionHeading {
+    font-size: clamp(32px, 10.5vw, 42px) !important;
+  }
+}
+/* When tabs switch content, keep cascade feel on heading change */
+.hero-title-line {
+  transition: opacity .25s ease, transform .35s var(--ease-out);
+}
+.hero-title-line.is-switching {
+  opacity: 0;
+  transform: translateY(8px);
+}
+</style>
+<script id="hierarchy-3d-scroll-js">
+(function(){
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Mark hero ready (cascade starts via CSS)
+  const hero = document.getElementById('hero');
+  if (hero) {
+    requestAnimationFrame(() => hero.classList.add('is-ready'));
+  }
+
+  // Soft parallax on hero layers (desktop only)
+  if (!reduce && window.matchMedia('(pointer:fine)').matches) {
+    const stage = document.querySelector('[data-parallax-stage]');
+    if (stage) {
+      let raf = 0, tx = 0, ty = 0, cx = 0, cy = 0;
+      const layers = stage.querySelectorAll('[data-parallax]');
+      function tick(){
+        raf = 0;
+        cx += (tx - cx) * 0.08;
+        cy += (ty - cy) * 0.08;
+        layers.forEach(el => {
+          const f = parseFloat(el.dataset.parallax) || 0.05;
+          el.style.transform = `translate3d(${cx * f * 40}px, ${cy * f * 28}px, 0)`;
+        });
+        if (Math.abs(tx-cx)>0.05 || Math.abs(ty-cy)>0.05) raf = requestAnimationFrame(tick);
+      }
+      stage.addEventListener('pointermove', e => {
+        const r = stage.getBoundingClientRect();
+        tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+        ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+        if (!raf) raf = requestAnimationFrame(tick);
+      }, {passive:true});
+      stage.addEventListener('pointerleave', () => { tx = 0; ty = 0; if (!raf) raf = requestAnimationFrame(tick); });
+    }
+  }
+
+  // Scroll cascade for categories + staggered cards
+  function assignStagger(cat){
+    const cards = cat.querySelectorAll('.grid .streamer');
+    cards.forEach((card, i) => {
+      card.style.setProperty('--stagger', (Math.min(i, 14) * 45) + 'ms');
+    });
+  }
+  function observeCategories(){
+    const cats = document.querySelectorAll('.category');
+    if (!cats.length) return;
+    if (reduce) {
+      cats.forEach(c => c.classList.add('is-inview'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          assignStagger(en.target);
+          en.target.classList.add('is-inview');
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    cats.forEach(c => io.observe(c));
+  }
+
+  // Re-run when grids are populated (streamer data is injected async)
+  const start = () => {
+    observeCategories();
+    // Watch grids for late content
+    const grids = document.querySelectorAll('.grid');
+    grids.forEach(g => {
+      const mo = new MutationObserver(() => {
+        const cat = g.closest('.category');
+        if (cat && cat.classList.contains('is-inview')) assignStagger(cat);
+        else if (cat) {
+          // if not yet observed, ensure observer sees it
+        }
+      });
+      mo.observe(g, { childList: true });
+    });
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+
+  // Also trigger after a short delay in case cards render later
+  setTimeout(() => {
+    document.querySelectorAll('.category').forEach(c => {
+      if (!c.classList.contains('is-inview')) {
+        const r = c.getBoundingClientRect();
+        if (r.top < window.innerHeight * 0.92) {
+          assignStagger(c);
+          c.classList.add('is-inview');
+        }
+      }
+    });
+  }, 900);
+})();
+</script>
+
 </body>
 </html>
 
